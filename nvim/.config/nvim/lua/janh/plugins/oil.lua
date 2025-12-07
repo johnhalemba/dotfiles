@@ -4,12 +4,12 @@ return {
   ---@type oil.SetupOpts
   opts = {},
   -- Optional dependencies
-  dependencies = { { "nvim-mini/mini.icons", opts = {} } },
-  -- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if you prefer nvim-web-devicons
+  -- dependencies = { { "nvim-mini/mini.icons", opts = {} } },
+  dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if you prefer nvim-web-devicons
   -- Lazy loading is not recommended because it is very tricky to make it work correctly in all situations.
-  config = function()
-     vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
+  lazy = false,
 
+  config = function()
       require("oil").setup({
   -- Oil will take over directory buffers (e.g. `vim .` or `:e src/`)
   -- Set to false if you want some other plugin (e.g. netrw) to open when you edit directories.
@@ -30,7 +30,7 @@ return {
   -- Window-local options to use for oil buffers
   win_options = {
     wrap = false,
-    signcolumn = "yes:2",
+    signcolumn = "no",
     cursorcolumn = false,
     foldcolumn = "0",
     spell = false,
@@ -212,6 +212,7 @@ return {
     border = nil,
   },
 })
-end,
-  lazy = false,
+
+vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
+  end,
 }

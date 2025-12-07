@@ -27,3 +27,11 @@ vim.opt.signcolumn = "yes"
 vim.opt.isfname:append("@-@")
 
 vim.opt.updatetime = 50
+
+vim.opt.splitright = true  -- Vertical splits go right
+vim.opt.splitbelow = true  -- Horizontal splits go down
+vim.opt.ignorecase = true  -- Case insensitive search
+vim.opt.smartcase = true   -- Unless capital letter used
+vim.opt.clipboard = "unnamedplus"  -- Use system clipboard
+vim.opt.cursorline = true  -- Highlight current line
+vim.opt.mouse = 'a'        -- Enable mouse support

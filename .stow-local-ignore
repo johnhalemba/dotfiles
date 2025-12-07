@@ -1,0 +1,28 @@
+# Ignore version control
+\.git
+\.gitignore
+\.gitmodules
+
+# Ignore README and documentation
+^/README.*
+^/LICENSE.*
+^/COPYING
+
+# Ignore stow files
+\.stow-local-ignore
+
+# Ignore macOS specific
+\.DS_Store
+
+# Ignore editor backup files
+~$
+\.swp$
+\.swo$
+\.swn$
+
+# Ignore package manager files
+^/package\.json
+^/package-lock\.json
+^/yarn\.lock
+^/Gemfile
+^/Gemfile\.lock

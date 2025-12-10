@@ -65,7 +65,7 @@ eval "$(fzf --zsh)"
 eval "$(zoxide init zsh)"
 
 # Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/janh/.lmstudio/bin"
+export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
 
 eval "$(oh-my-posh init zsh --config 'robbyrussell')"
@@ -73,6 +73,6 @@ eval "$(oh-my-posh init zsh --config 'robbyrussell')"
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # Added by Antigravity
-export PATH="/Users/janh/.antigravity/antigravity/bin:$PATH"
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
-export SSH_AUTH_SOCK=/Users/janh/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
+export SSH_AUTH_SOCK=$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock

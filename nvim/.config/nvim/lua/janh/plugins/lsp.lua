@@ -28,7 +28,7 @@ return {
             ensure_installed = {
                 "lua_ls",
                 "rust_analyzer",
-                "tsserver",
+                "ts_ls",
                 "dockerls",
                 "postgres_lsp",
                 "pyright",
@@ -36,6 +36,7 @@ return {
                 "powershell_es",
                 "yamlls",
                 "sqlls",
+                "terraformls",
 
             },
             automatic_enable = true,
@@ -72,6 +73,37 @@ return {
                                 },
                             }
                         }
+                    }
+                end,
+
+                ["pyright"] = function()
+                    local lspconfig = require("lspconfig")
+                    lspconfig.pyright.setup {
+                        capabilities = capabilities,
+                        settings = {
+                            python = {
+                                analysis = {
+                                    autoSearchPaths = true,
+                                    diagnosticMode = "workspace",
+                                    useLibraryCodeForTypes = true,
+                                }
+                            }
+                        }
+                    }
+                end,
+
+                ["powershell_es"] = function()
+                    local lspconfig = require("lspconfig")
+                    lspconfig.powershell_es.setup {
+                        capabilities = capabilities,
+                        bundle_path = vim.fn.stdpath("data") .. "/mason/packages/powershell-editor-services",
+                    }
+                end,
+
+                ["terraformls"] = function()
+                    local lspconfig = require("lspconfig")
+                    lspconfig.terraformls.setup {
+                        capabilities = capabilities,
                     }
                 end,
             }

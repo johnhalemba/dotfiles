@@ -59,6 +59,7 @@ zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 alias ls='ls --color'
 alias vim='nvim'
 alias c='clear'
+alias ff='fastfetch'
 
 # Shell integrations
 eval "$(fzf --zsh)"
@@ -68,11 +69,16 @@ eval "$(zoxide init zsh)"
 export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
 
-eval "$(oh-my-posh init zsh --config 'robbyrussell')"
+# Added by Antigravity
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+export PATH=$PATH:/home/janhalemba/.local/bin
+
+eval "$(oh-my-posh init zsh --config $HOME/.config/oh-my-posh/catppuccin-mocha.omp.json)"
 
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
-# Added by Antigravity
-export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
-
 export SSH_AUTH_SOCK=$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
+
+if [ -z "${WAYLAND_DISPLAY}" ] && [ "${XDG_VTNR}" -eq 1 ]; then
+	exec start-hyprland
+fi

@@ -4,7 +4,7 @@
 # If no argument, uses fzf to pick from common project directories.
 # Set TMUX_SESSIONIZER_DIRS to customize search paths (colon-separated).
 
-default_dirs="$HOME/personal:$HOME/repos:$HOME/dotfiles"
+default_dirs="$HOME/PG_Repositories:$HOME/personal:$HOME/repos:$HOME/dotfiles"
 search_dirs="${TMUX_SESSIONIZER_DIRS:-$default_dirs}"
 
 if [[ $# -eq 1 ]]; then

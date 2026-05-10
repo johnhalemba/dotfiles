@@ -44,9 +44,14 @@ return { -- Useful plugin to show you pending keybinds.
 
 		-- Document existing key chains
 		spec = {
-			{ "<leader>s", group = "[S]earch" },
-			{ "<leader>t", group = "[T]oggle" },
+			{ "<leader>p", group = "[P]roject / Files" },
+			{ "<leader>v", group = "[V]im LSP" },
+			{ "<leader>vr", group = "LSP [R]efactor" },
+			{ "<leader>c", group = "[C]opilot Chat" },
+			{ "<leader>e", group = "[E]rror / Snippets" },
+			{ "<leader>g", group = "[G]it" },
 			{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
+			{ "<leader>t", group = "[T]oggle / Trouble" },
 		},
 	},
 }

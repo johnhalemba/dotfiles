@@ -1,6 +1,22 @@
 # Work-specific shell configuration
 # Loaded only for halemba.jj user
 
+# Work repositories path
+export PG_REPOS="$HOME/PG_Repositories"
+
+# Add work repos to tmux-sessionizer search paths
+export TMUX_SESSIONIZER_DIRS="$PG_REPOS:$HOME/personal:$HOME/repos:$HOME/dotfiles"
+
+# Quick repo navigation
+alias repos='cd $PG_REPOS'
+
+# Fuzzy cd into a work repo
+repo() {
+  local dir
+  dir=$(find "$PG_REPOS" -mindepth 1 -maxdepth 1 -type d | sort | fzf --header="Pick a repo" --preview 'eza --color=always --icons=always --git --tree --level=1 {} 2>/dev/null || ls {}')
+  [[ -n "$dir" ]] && cd "$dir"
+}
+
 # Add work-specific zinit snippets
 zinit snippet OMZP::azure
 zinit snippet OMZP::kubectl

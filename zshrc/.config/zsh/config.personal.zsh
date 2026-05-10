@@ -31,7 +31,7 @@ zinit snippet OMZP::sudo
 zinit snippet OMZP::command-not-found
 
 # Docker CLI completions (fpath must be set before compinit)
-fpath=(/Users/halemba.jj/.docker/completions $fpath)
+fpath=($HOME/.docker/completions $fpath)
 
 # Load completions (single compinit call)
 autoload -Uz compinit && compinit
@@ -111,6 +111,9 @@ export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border --bind='ctrl-j:d
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --color=always --icons=always --git --tree --level=1 {}'"
 
+# Local scripts
+export PATH="$HOME/.local/bin:$PATH"
+
 # Shell integrations
 export EDITOR='nvim'
 export VISUAL='nvim'
@@ -124,6 +127,11 @@ export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
 
 eval "$(oh-my-posh init zsh --config 'robbyrussell')"
+
+# Auto-attach tmux (skip in nested tmux, VS Code terminal, or non-interactive shells)
+if command -v tmux &>/dev/null && [[ -z "$TMUX" ]] && [[ -z "$VSCODE_PID" ]] && [[ $- == *i* ]]; then
+  tmux attach -t default 2>/dev/null || tmux new-session -s default
+fi
 
 # Fastfetch
 fastfetch

@@ -1,0 +1,133 @@
+# AeroSpace tiling window manager config
+# https://nikitabobko.github.io/AeroSpace/guide
+#
+# Modifier: LCAG (Ctrl+Alt+Cmd) via single Right Cmd key on Keychron V10 Max
+#   - Keeps ctrl-hjkl free for vim-tmux-navigator
+#   - Keeps plain alt free for Polish diacritics (ąęółńćźż)
+#   - Keeps shift free — add shift for "move" variants (double shortcuts)
+# Navigation: vim-style hjkl (consistent with nvim + tmux)
+# Theme: Catppuccin Macchiato (consistent with nvim, tmux, kitty)
+#
+# Keyboard setup (Keychron V10 Max, VIA Layer 0):
+#   Caps Lock  = LCTL_T(KC_ESC)  → Ctrl hold / Esc tap (vim-tmux-navigator)
+#   Left Space = LT(1, KC_SPC)   → Nav layer hold / Space tap (vim arrows on HJKL)
+#   Right Cmd  = LCAG(KC_NO)     → Ctrl+Alt+Cmd hold (AeroSpace modifier)
+
+config-version = 2
+
+# Start AeroSpace at login
+start-at-login = true
+
+# Start JankyBorders for window border highlighting (Catppuccin Macchiato)
+# active = Mauve (#c6a0f6), inactive = Surface1 (#494d64)
+after-startup-command = [
+    'exec-and-forget borders active_color=0xffc6a0f6 inactive_color=0xff494d64 width=5.0'
+]
+
+# Normalization
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+# Accordion padding
+accordion-padding = 30
+
+# Default layout
+# 'horizontal' = new windows split side-by-side (left|right)
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'horizontal'
+
+# Mouse follows focus when focused monitor changes
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+# Gaps between windows and monitor edges
+[gaps]
+    inner.horizontal = 8
+    inner.vertical =   8
+    outer.left =       8
+    outer.bottom =     8
+    outer.top =        8
+    outer.right =      8
+
+# -------------------------------------------------------------------
+# Key bindings — LCAG (ctrl-alt-cmd) as modifier
+# On Keychron V10 Max: hold Right Cmd (remapped to LCAG in VIA) + key
+# Add shift for "move" actions (window moves, workspace moves)
+# Keeps ctrl-hjkl free for vim-tmux-navigator pane switching
+# Keeps plain alt free for Polish diacritics (ąęółńćźż)
+# -------------------------------------------------------------------
+[mode.main.binding]
+
+    # Layout
+    ctrl-alt-cmd-slash = 'layout tiles horizontal vertical'
+    ctrl-alt-cmd-comma = 'layout accordion horizontal vertical'
+
+    # Focus (vim-style hjkl, same direction as nvim/tmux)
+    ctrl-alt-cmd-h = 'focus left'
+    ctrl-alt-cmd-j = 'focus down'
+    ctrl-alt-cmd-k = 'focus up'
+    ctrl-alt-cmd-l = 'focus right'
+
+    # Move windows (+ shift for "move" action)
+    ctrl-alt-cmd-shift-h = 'move left'
+    ctrl-alt-cmd-shift-j = 'move down'
+    ctrl-alt-cmd-shift-k = 'move up'
+    ctrl-alt-cmd-shift-l = 'move right'
+
+    # Resize
+    ctrl-alt-cmd-minus = 'resize smart -50'
+    ctrl-alt-cmd-equal = 'resize smart +50'
+
+    # Fullscreen toggle
+    ctrl-alt-cmd-f = 'fullscreen'
+
+    # Workspaces (1-based numbering, consistent with tmux base-index 1)
+    ctrl-alt-cmd-1 = 'workspace 1'
+    ctrl-alt-cmd-2 = 'workspace 2'
+    ctrl-alt-cmd-3 = 'workspace 3'
+    ctrl-alt-cmd-4 = 'workspace 4'
+    ctrl-alt-cmd-5 = 'workspace 5'
+    ctrl-alt-cmd-6 = 'workspace 6'
+    ctrl-alt-cmd-7 = 'workspace 7'
+    ctrl-alt-cmd-8 = 'workspace 8'
+    ctrl-alt-cmd-9 = 'workspace 9'
+
+    # Move window to workspace (+ shift)
+    ctrl-alt-cmd-shift-1 = 'move-node-to-workspace 1'
+    ctrl-alt-cmd-shift-2 = 'move-node-to-workspace 2'
+    ctrl-alt-cmd-shift-3 = 'move-node-to-workspace 3'
+    ctrl-alt-cmd-shift-4 = 'move-node-to-workspace 4'
+    ctrl-alt-cmd-shift-5 = 'move-node-to-workspace 5'
+    ctrl-alt-cmd-shift-6 = 'move-node-to-workspace 6'
+    ctrl-alt-cmd-shift-7 = 'move-node-to-workspace 7'
+    ctrl-alt-cmd-shift-8 = 'move-node-to-workspace 8'
+    ctrl-alt-cmd-shift-9 = 'move-node-to-workspace 9'
+
+    # Workspace back-and-forth
+    ctrl-alt-cmd-tab = 'workspace-back-and-forth'
+
+    # Move workspace to next monitor (+ shift)
+    ctrl-alt-cmd-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+    # Enter service mode
+    ctrl-alt-cmd-semicolon = 'mode service'
+
+# Service mode (LCAG+; to enter, esc to exit)
+# Once inside, single keys work — no modifier needed
+[mode.service.binding]
+    esc = ['reload-config', 'mode main']
+    r = ['flatten-workspace-tree', 'mode main']   # reset layout
+    f = ['layout floating tiling', 'mode main']   # toggle float/tile
+    backspace = ['close-all-windows-but-current', 'mode main']
+
+    # Join with direction
+    shift-h = ['join-with left', 'mode main']
+    shift-j = ['join-with down', 'mode main']
+    shift-k = ['join-with up', 'mode main']
+    shift-l = ['join-with right', 'mode main']
+
+# -------------------------------------------------------------------
+# Window rules — auto-assign apps to workspaces
+# -------------------------------------------------------------------
+[[on-window-detected]]
+    if.app-id = 'com.apple.systempreferences'
+    run = 'layout floating'

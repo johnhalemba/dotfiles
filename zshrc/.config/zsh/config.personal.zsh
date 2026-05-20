@@ -106,8 +106,8 @@ fi
 export BAT_THEME="Catppuccin Macchiato"
 export BAT_STYLE="numbers,changes"
 
-# fzf with bat preview for files
-export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border --bind='ctrl-j:down,ctrl-k:up,ctrl-d:half-page-down,ctrl-u:half-page-up'"
+# fzf with Catppuccin Macchiato styling + bat preview for files
+export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border --info=inline --prompt='  ' --pointer='>' --marker='*' --color=fg:#cad3f5,bg:#24273a,hl:#ed8796 --color=fg+:#cad3f5,bg+:#363a4f,hl+:#ed8796 --color=info:#c6a0f6,prompt:#f5bde6,pointer:#f4dbd6 --color=marker:#f4dbd6,spinner:#f5a97f,header:#8bd5ca,border:#6e738d --bind='ctrl-j:down,ctrl-k:up,ctrl-d:half-page-down,ctrl-u:half-page-up'"
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --color=always --icons=always --git --tree --level=1 {}'"
 
@@ -115,6 +115,21 @@ export FZF_ALT_C_OPTS="--preview 'eza --color=always --icons=always --git --tree
 export PATH="$HOME/.local/bin:$PATH"
 
 # Shell integrations
+# VS Code terminal shell integration (prefer Code Insiders when available)
+if [[ "$TERM_PROGRAM" == "vscode" ]]; then
+  _vscode_shell_integration=""
+  if command -v code-insiders &>/dev/null; then
+    _vscode_shell_integration="$(code-insiders --locate-shell-integration-path zsh 2>/dev/null)"
+  elif command -v code &>/dev/null; then
+    _vscode_shell_integration="$(code --locate-shell-integration-path zsh 2>/dev/null)"
+  fi
+
+  if [[ -n "$_vscode_shell_integration" ]] && [[ -r "$_vscode_shell_integration" ]]; then
+    source "$_vscode_shell_integration"
+  fi
+  unset _vscode_shell_integration
+fi
+
 export EDITOR='nvim'
 export VISUAL='nvim'
 export MANPAGER="sh -c 'sed -u -e \"s/\\x1B\\[[0-9;]*m//g; s/.\\x08//g\" | bat -p -l man'"
@@ -129,7 +144,7 @@ export PATH="$PATH:$HOME/.lmstudio/bin"
 eval "$(oh-my-posh init zsh --config 'robbyrussell')"
 
 # Auto-attach tmux (skip in nested tmux, VS Code terminal, or non-interactive shells)
-if command -v tmux &>/dev/null && [[ -z "$TMUX" ]] && [[ -z "$VSCODE_PID" ]] && [[ $- == *i* ]]; then
+if command -v tmux &>/dev/null && [[ -z "$TMUX" ]] && [[ -z "$VSCODE_PID" ]] && [[ "$TERM_PROGRAM" != "vscode" ]] && [[ $- == *i* ]]; then
   tmux attach -t default 2>/dev/null || tmux new-session -s default
 fi
 

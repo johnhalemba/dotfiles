@@ -153,8 +153,7 @@ zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git:*' formats ' %F{magenta}%b%f'
 precmd() { vcs_info }
 setopt prompt_subst
-PROMPT='%F{blue}%~%f${vcs_info_msg_0_}
-%F{green}❯%f '
+PROMPT='%F{blue}%~%f${vcs_info_msg_0_} %F{green}❯%f '
 
 # Auto-attach tmux (skip in nested tmux, VS Code terminal, or non-interactive shells)
 if command -v tmux &>/dev/null && [[ -z "$TMUX" ]] && [[ -z "$VSCODE_PID" ]] && [[ "$TERM_PROGRAM" != "vscode" ]] && [[ $- == *i* ]]; then

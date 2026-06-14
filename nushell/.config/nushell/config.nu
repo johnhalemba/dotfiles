@@ -55,14 +55,13 @@ source ~/.cache/nushell/carapace.nu
 # Minimal native prompt: cwd + git branch (no external prompt process)
 def create_left_prompt [] {
     let dir = ($env.PWD | str replace $env.HOME "~")
-    # `complete` captures git's output (and swallows its stderr in non-repos)
     let branch = (git branch --show-current | complete | get stdout | str trim)
     let git = if ($branch | is-empty) { "" } else { $" (ansi magenta)($branch)(ansi reset)" }
-    $"(ansi blue)($dir)(ansi reset)($git)"
+    $"(ansi blue)($dir)(ansi reset)($git) (ansi green)❯(ansi reset) "
 }
 $env.PROMPT_COMMAND = {|| create_left_prompt }
 $env.PROMPT_COMMAND_RIGHT = ""
-$env.PROMPT_INDICATOR = $"\n(ansi green)❯ (ansi reset)"
+$env.PROMPT_INDICATOR = ""
 
 # Work config — `source` is parse-time in nushell, so this always loads.
 # work.nu guards its own runtime effects (paths/env) by username internally.

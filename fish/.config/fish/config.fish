@@ -54,8 +54,7 @@ zoxide init fish | source
 set -g __fish_git_prompt_showupstream none
 set -g __fish_git_prompt_color_branch magenta
 function fish_prompt
-    echo -s (set_color blue) (prompt_pwd) (set_color normal) (fish_vcs_prompt)
-    echo -n -s (set_color green) '❯ ' (set_color normal)
+    echo -n -s (set_color blue) (prompt_pwd) (set_color normal) (fish_vcs_prompt) ' ' (set_color green) '❯ ' (set_color normal)
 end
 
 # VS Code shell integration

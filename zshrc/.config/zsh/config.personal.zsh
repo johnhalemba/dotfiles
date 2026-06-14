@@ -20,21 +20,22 @@ source "${ZINIT_HOME}/zinit.zsh"
 
 # Add in zsh plugins
 zinit light zsh-users/zsh-syntax-highlighting
-zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
 zinit light Aloxaf/fzf-tab
-
-# Add in snippets
-zinit snippet OMZL::git.zsh
-zinit snippet OMZP::git
-zinit snippet OMZP::sudo
-zinit snippet OMZP::command-not-found
 
 # Docker CLI completions (fpath must be set before compinit)
 fpath=($HOME/.docker/completions $fpath)
 
-# Load completions (single compinit call)
-autoload -Uz compinit && compinit
+# Load completions — only rebuild the dump if it's stale (>24h old); otherwise
+# skip the security check with -C for a faster startup.
+autoload -Uz compinit
+_zcompdump_stale=(~/.zcompdump(N.mh+24))
+if (( $#_zcompdump_stale )); then
+  compinit
+else
+  compinit -C
+fi
+unset _zcompdump_stale
 
 zinit cdreplay -q
 
@@ -77,7 +78,7 @@ alias cat='bat'
 alias vim='nvim'
 alias c='clear'
 
-# Git aliases (on top of OMZP::git)
+# Git aliases
 alias glog='git log --oneline --graph --decorate --all'
 alias gwip='git add -A && git commit -m "wip"'
 alias lg='lazygit'
@@ -111,6 +112,11 @@ export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border --info=inline --
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --color=always --icons=always --git --tree --level=1 {}'"
 
+# XDG base dirs — ensures tools like nushell use ~/.config on macOS
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+
 # Local scripts
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -141,7 +147,14 @@ eval "$(zoxide init zsh)"
 export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
 
-eval "$(oh-my-posh init zsh --config 'robbyrussell')"
+# Minimal native prompt: cwd + git branch (no external prompt process)
+autoload -Uz vcs_info
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats ' %F{magenta}%b%f'
+precmd() { vcs_info }
+setopt prompt_subst
+PROMPT='%F{blue}%~%f${vcs_info_msg_0_}
+%F{green}❯%f '
 
 # Auto-attach tmux (skip in nested tmux, VS Code terminal, or non-interactive shells)
 if command -v tmux &>/dev/null && [[ -z "$TMUX" ]] && [[ -z "$VSCODE_PID" ]] && [[ "$TERM_PROGRAM" != "vscode" ]] && [[ $- == *i* ]]; then

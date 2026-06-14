@@ -30,7 +30,10 @@ brew install \
     delta \
     lazygit \
     fastfetch \
-    oh-my-posh \
+    fish \
+    nushell \
+    xonsh \
+    carapace \
     FelixKratz/formulae/borders
 
 echo "==> Installing Homebrew casks..."
@@ -43,12 +46,23 @@ brew install --cask \
 # --- Stow configs ---
 echo "==> Stowing dotfiles..."
 cd "$DOTFILES_DIR"
-for dir in zshrc nvim tmux kitty aerospace karabiner; do
+for dir in zshrc fish nushell xonsh nvim tmux kitty aerospace karabiner; do
     if [ -d "$dir" ]; then
         echo "    Stowing $dir..."
         stow --restow "$dir"
     fi
 done
+
+# --- xonsh extensions (xontribs) ---
+# xonsh bundles its own Python under libexec — install into that, not system pip
+echo "==> Installing xontribs..."
+_xonsh_python="$(brew --prefix xonsh)/libexec/bin/python"
+if [ -f "$_xonsh_python" ]; then
+    "$_xonsh_python" -m pip install --quiet xontrib-zoxide xontrib-fzf-widgets
+else
+    echo "    WARNING: xonsh libexec python not found at $_xonsh_python"
+fi
+unset _xonsh_python
 
 # --- tmux plugin manager ---
 TPM_DIR="$HOME/.tmux/plugins/tpm"

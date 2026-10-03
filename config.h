@@ -29,7 +29,7 @@ static const Rule rules[] = {
 	 *	WM_NAME(STRING) = title
 	 */
 	/* class     instance  title           tags mask  isfloating  isfullscreen  isterminal  noswallow  monitor */
-	{ "St",      NULL,     NULL,           0,         0,          0,            1,           0,        -1 }, /* swallow GUI apps started from st */
+	{ "st-256color", NULL, NULL,           0,         0,          0,            1,           0,        -1 }, /* swallow GUI apps started from st */
 	{ NULL,      NULL,     "Event Tester", 0,         0,          0,            0,           1,        -1 }, /* xev */
 };
 

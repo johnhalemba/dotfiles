@@ -1,4 +1,5 @@
 /* See LICENSE file for license details. */
+#include <X11/Xmd.h>
 #define _XOPEN_SOURCE 500
 #if HAVE_SHADOW_H
 #include <shadow.h>
@@ -15,6 +16,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <X11/extensions/Xrandr.h>
+#include <X11/extensions/dpms.h>
 #include <X11/keysym.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -316,6 +318,9 @@ main(int argc, char **argv) {
 	const char *hash;
 	Display *dpy;
 	int s, nlocks, nscreens;
+	CARD16 standby, suspend, off;
+	BOOL dpms_state;
+	int dpms;
 
 	if (argc > 1 && !strcmp(argv[1], "-v")) {
 		puts("slock-"VERSION);
@@ -375,8 +380,26 @@ main(int argc, char **argv) {
 	if (nlocks != nscreens)
 		return 1;
 
+	/* turn the monitor off after monitortime seconds; never fatal, the
+	 * screen is already locked and dying here would unlock it */
+	dpms = DPMSCapable(dpy) && DPMSInfo(dpy, &standby, &dpms_state)
+	    && DPMSGetTimeouts(dpy, &standby, &suspend, &off);
+	if (dpms) {
+		DPMSEnable(dpy);
+		DPMSSetTimeouts(dpy, monitortime, monitortime, monitortime);
+		XSync(dpy, 0);
+	}
+
 	/* everything is now blank. Wait for the correct password */
 	readpw(dpy, &rr, locks, nscreens, hash);
+
+	/* restore the DPMS settings from before locking */
+	if (dpms) {
+		DPMSSetTimeouts(dpy, standby, suspend, off);
+		if (!dpms_state)
+			DPMSDisable(dpy);
+		XSync(dpy, 0);
+	}
 
 	return 0;
 }

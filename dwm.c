@@ -2138,6 +2138,9 @@ void
 unmanagealtbar(Window w)
 {
     Monitor *m = wintomon(w);
+    Window d1, d2, *wins = NULL;
+    unsigned int i, num;
+    XWindowAttributes wa;
 
     if (!m)
         return;
@@ -2145,8 +2148,23 @@ unmanagealtbar(Window w)
     m->barwin = 0;
     m->by = 0;
     m->bh = 0;
-    updatebarpos(m);
-    arrange(m);
+    /* a reloading bar (Quickshell) briefly maps a second window and destroys
+     * it again: fall back to another bar window that is still mapped */
+    if (XQueryTree(dpy, root, &d1, &d2, &wins, &num)) {
+        for (i = 0; i < num; i++)
+            if (wins[i] != w && XGetWindowAttributes(dpy, wins[i], &wa)
+            && !wa.override_redirect && wa.map_state == IsViewable && isaltbar(wins[i])
+            && recttomon(wa.x, wa.y, wa.width, wa.height) == m) {
+                managealtbar(wins[i], &wa);
+                break;
+            }
+        if (wins)
+            XFree(wins);
+    }
+    if (!m->barwin) {
+        updatebarpos(m);
+        arrange(m);
+    }
 }
 
 void

@@ -1,0 +1,6 @@
+*.o
+dwm
+dwm-msg
+*.orig
+*.rej
+*.diff

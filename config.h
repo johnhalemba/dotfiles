@@ -10,7 +10,7 @@ static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const int usealtbar      = 1;            /* use the Quickshell bar */
 static const char *altbarclass  = "quickshell"; /* window class, checked in step 5 */
-static const char *altbarcmd    = "quickshell &"; /* the & is required: dwm runs this with system() and waits for it */
+static const char *altbarcmd    = "pgrep -x quickshell >/dev/null || quickshell &"; /* the & is required: dwm runs this with system() and waits for it; pgrep: don't start a second one when dwm restarts */
 static const char *fonts[]          = { "JetBrains Mono:size=10", "Noto Color Emoji:size=10" };
 static const char dmenufont[]       = "JetBrains Mono:size=10";
 static const char *colors[][3]      = {
@@ -125,7 +125,9 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_7,                      6)
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
-	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
+	/* ~/.xinitrc restarts dwm whenever it quits, unless $XDG_RUNTIME_DIR/dwm-stop exists */
+	{ MODKEY|ControlMask,           XK_q,      quit,           {0} },  /* restart dwm, windows stay open */
+	{ MODKEY|ShiftMask,             XK_q,      spawn,          SHCMD("touch $XDG_RUNTIME_DIR/dwm-stop && dwm-msg run_command quit") },  /* log out */
 };
 
 /* button definitions */

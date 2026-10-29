@@ -24,6 +24,7 @@ brew "git-delta"   # nicer git diff
 brew "gh"          # GitHub CLI
 brew "stow"        # symlinks this repo into $HOME
 brew "tmux"        # config: ~/.config/tmux, sessions via tmux-sessionizer
+brew "gowall"      # recolor wallpapers to melange (~/.config/gowall)
 
 # ---------- Languages ----------
 brew "rustup"      # keg-only, PATH set in .zprofile

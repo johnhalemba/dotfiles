@@ -12,6 +12,7 @@ export FZF_DEFAULT_OPTS='
   --height=60%
   --layout=reverse
   --border=rounded
+  --color=16
   --prompt="  "
   --pointer="  "
   --preview-window=right:65%:wrap:border-left

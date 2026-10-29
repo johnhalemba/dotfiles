@@ -1,0 +1,47 @@
+# gowall: recolor wallpapers to the terminal palette
+#   gowall convert ~/Pictures/wall.jpg -t melange-nvim
+#   gowall convert ~/Pictures/wall.jpg -t melange-nvim-light
+# Colors are the Ghostty melange themes (background, surfaces, foreground, ANSI 1-14).
+# Not "melange-dark"/"melange-light": gowall ships themes with those names (different colors),
+# and custom themes with a built-in name are silently skipped.
+themes:
+  - name: "melange-nvim"
+    colors:
+      - "#292522"
+      - "#34302C"
+      - "#403A36"
+      - "#867462"
+      - "#C1A78E"
+      - "#ECE1D7"
+      - "#BD8183"
+      - "#D47766"
+      - "#78997A"
+      - "#85B695"
+      - "#E49B5D"
+      - "#EBC06D"
+      - "#7F91B2"
+      - "#A3A9CE"
+      - "#B380B0"
+      - "#CF9BC2"
+      - "#7B9695"
+      - "#89B3B6"
+  - name: "melange-nvim-light"
+    colors:
+      - "#F1F1F1"
+      - "#E9E1DB"
+      - "#D9D3CE"
+      - "#A98A78"
+      - "#7D6658"
+      - "#54433A"
+      - "#C77B8B"
+      - "#BF0021"
+      - "#6E9B72"
+      - "#3A684A"
+      - "#BC5C00"
+      - "#A06D00"
+      - "#7892BD"
+      - "#465AA4"
+      - "#BE79BB"
+      - "#904180"
+      - "#739797"
+      - "#3D6568"

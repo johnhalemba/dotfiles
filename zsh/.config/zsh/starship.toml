@@ -67,7 +67,7 @@ format   = "[$symbol $subscription]($style)"
 # Only shown inside terraform dirs; workspace only (version check is slow)
 [terraform]
 symbol = "󱁢"
-format = "[$symbol $workspace](105) "
+format = "[$symbol $workspace](purple) "
 
 [helm]
 symbol = "⎈"

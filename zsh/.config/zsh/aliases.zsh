@@ -1,0 +1,53 @@
+# Better ls
+alias ls='eza --icons auto'
+
+# Detailed listing
+alias ll='eza -lh --icons --git'
+
+# Detailed listing including hidden files
+alias la='eza -lah --icons auto --git'
+
+# Tree view
+alias tree='eza --tree --icons auto'
+
+# Reuse ls completions for eza (avoids defining a separate completion function)
+compdef eza=ls
+
+# Better cat (no pager, behaves like cat for short and long files)
+alias cat='bat --paging=never'
+
+# =========================================================
+# Core utilities
+# =========================================================
+
+# grep is intentionally NOT aliased to rg: flags differ (rg -r = replace),
+# which breaks commands pasted from docs/runbooks. Use rg directly.
+alias diff='diff --color=auto'
+alias df='df -h'
+
+# =========================================================
+# Navigation
+# =========================================================
+
+alias -- -='cd -'  # -- prevents - being parsed as a flag; cd - jumps to previous directory
+# =========================================================
+# Editor
+# =========================================================
+
+alias vim='nvim'
+
+# =========================================================
+# Git
+# =========================================================
+
+alias glog='PAGER="less -F -X" git log'                              # -F quit if one screen, -X no clear on exit
+alias gadog='PAGER="less -F -X" git log --all --decorate --oneline --graph'
+alias gd='git diff'
+alias gds='git -c delta.side-by-side=true diff'                     # side-by-side diff (delta)
+
+# =========================================================
+# macOS
+# =========================================================
+
+alias flushdns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
+alias pbjq='pbpaste | jq'  # pretty-print JSON from the clipboard

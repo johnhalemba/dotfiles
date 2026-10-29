@@ -1,0 +1,99 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+
+# Left:  where am I + what code is here
+format = "$directory$os$git_branch$git_status$terraform$helm$nodejs$python$golang$rust$cmd_duration$character"
+# Right: which cluster / subscription commands will hit
+right_format = "$kubernetes$azure"
+
+[os]
+disabled = false
+format = "[$symbol](#blue) "
+
+[os.symbols]
+Macos = ""
+
+[directory]
+format            = "[$path](cyan) "
+truncation_length = 4
+truncate_to_repo  = true
+
+[git_branch]
+symbol = ""
+format = "[$symbol $branch](bold purple) "
+
+[git_status]
+format     = "($ahead_behind$staged$modified$untracked$deleted$conflicted)"
+ahead      = "[⇡$count ](bold cyan)"
+behind     = "[⇣$count ](bold cyan)"
+diverged   = "[⇡$ahead_count⇣$behind_count ](bold cyan)"
+staged     = "[+$count ](bold green)"
+modified   = "[●$count ](bold yellow)"
+untracked  = "[?$count ](bold white)"
+deleted    = "[✘$count ](bold red)"
+conflicted = "[⚡$count ](bold red)"
+
+# ---------- DevOps ----------
+
+# Kubernetes context is ALWAYS visible; production contexts turn red
+[kubernetes]
+disabled = false
+symbol   = "󱃾"
+style    = "blue"
+format   = "[$symbol $context( \\($namespace\\))]($style) "
+
+[[kubernetes.contexts]]
+# same rule as PROD_PATTERN in guard.zsh: prod/prd/production as a separate word
+context_pattern = "(.*[^a-zA-Z])?(prod|prd|production|PROD|PRD|PRODUCTION)([^a-zA-Z].*)?"  # whole name is matched
+style           = "bold red"
+symbol          = "󱃾 !"
+
+# Long AKS / EKS names can be shortened, e.g.:
+# [[kubernetes.contexts]]
+# context_pattern = "aks-(?P<env>\\w+)-weu-admin"
+# context_alias   = "aks-$env"
+
+# Active `az account` subscription (read from ~/.azure, no az call)
+[azure]
+disabled = false
+symbol   = "󰠅"
+style    = "cyan"
+format   = "[$symbol $subscription]($style)"
+# Shorter names for long subscription names:
+# [azure.subscription_aliases]
+# "My Company - Production Subscription" = "prod"
+
+# Only shown inside terraform dirs; workspace only (version check is slow)
+[terraform]
+symbol = "󱁢"
+format = "[$symbol $workspace](105) "
+
+[helm]
+symbol = "⎈"
+format = "[$symbol $version](white) "
+
+[nodejs]
+symbol = ""
+format = "[$symbol $version](green) "
+
+[python]
+symbol = ""
+format = "[$symbol $version( \\($virtualenv\\))](yellow) "
+
+[golang]
+symbol = ""
+format = "[$symbol $version](cyan) "
+
+[rust]
+symbol = ""
+format = "[$symbol $version](red) "
+
+[cmd_duration]
+min_time = 3000
+format   = "[ $duration](dimmed yellow) "
+
+[character]
+success_symbol = "[❯](green)"
+error_symbol   = "[❯](red)"
+vimcmd_symbol  = "[❮](blue)"

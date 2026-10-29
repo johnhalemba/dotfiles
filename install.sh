@@ -1,80 +1,64 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+# Bootstrap a Mac: Homebrew, Brewfile, then symlink every package into $HOME with stow.
+# Safe to re-run. Anything already in the way is moved to ~/.dotfiles-backup/<timestamp>/.
+set -euo pipefail
+shopt -s nullglob dotglob
 
-# dotfiles bootstrap script
-# Installs all prerequisites and stows configs
+DOTFILES="$(cd "$(dirname "$0")" && pwd)"
+PACKAGES=(zsh direnv nvim ghostty git)
+BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
-DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
-
-echo "==> Dotfiles bootstrap: $DOTFILES_DIR"
-
-# --- Homebrew ---
-if ! command -v brew &>/dev/null; then
-    echo "==> Installing Homebrew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-else
-    echo "==> Homebrew already installed"
+# ---------- Homebrew ----------
+if ! command -v brew >/dev/null; then
+  echo "==> Installing Homebrew"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
+eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
 
-# --- Homebrew packages ---
-echo "==> Installing Homebrew formulae..."
-brew install \
-    neovim \
-    tmux \
-    stow \
-    fzf \
-    zoxide \
-    eza \
-    bat \
-    delta \
-    lazygit \
-    fastfetch \
-    fish \
-    nushell \
-    xonsh \
-    carapace \
-    FelixKratz/formulae/borders
+echo "==> brew bundle"
+brew bundle --file="$DOTFILES/Brewfile"
 
-echo "==> Installing Homebrew casks..."
-brew install --cask \
-    kitty \
-    nikitabobko/tap/aerospace \
-    karabiner-elements \
-    font-jetbrains-mono-nerd-font
-
-# --- Stow configs ---
-echo "==> Stowing dotfiles..."
-cd "$DOTFILES_DIR"
-for dir in zshrc fish nushell xonsh nvim tmux kitty aerospace karabiner; do
-    if [ -d "$dir" ]; then
-        echo "    Stowing $dir..."
-        stow --restow "$dir"
+# ---------- Move real files out of the way ----------
+# Paths a package links, relative to $HOME: top-level entries, and one level inside .config
+targets() {
+  local f g
+  for f in "$DOTFILES/$1"/*; do
+    if [[ ${f##*/} == .config ]]; then
+      for g in "$f"/*; do echo ".config/${g##*/}"; done
+    else
+      echo "${f##*/}"
     fi
+  done
+}
+
+for pkg in "${PACKAGES[@]}"; do
+  while read -r rel; do
+    t="$HOME/$rel"
+    [[ -e $t || -L $t ]] || continue
+    [[ -L $t && $(readlink "$t") == *dotfiles/$pkg/* ]] && continue  # already ours
+    mkdir -p "$BACKUP/$(dirname "$rel")"
+    mv "$t" "$BACKUP/$rel"
+    echo "    backed up ~/$rel"
+  done < <(targets "$pkg")
 done
 
-# --- xonsh extensions (xontribs) ---
-# xonsh bundles its own Python under libexec — install into that, not system pip
-echo "==> Installing xontribs..."
-_xonsh_python="$(brew --prefix xonsh)/libexec/bin/python"
-if [ -f "$_xonsh_python" ]; then
-    "$_xonsh_python" -m pip install --quiet xontrib-zoxide xontrib-fzf-widgets
-else
-    echo "    WARNING: xonsh libexec python not found at $_xonsh_python"
-fi
-unset _xonsh_python
+# ---------- Link ----------
+echo "==> stow ${PACKAGES[*]}"
+mkdir -p "$HOME/.config"
+stow --dir="$DOTFILES" --target="$HOME" --restow "${PACKAGES[@]}"
 
-# --- tmux plugin manager ---
-TPM_DIR="$HOME/.tmux/plugins/tpm"
-if [ ! -d "$TPM_DIR" ]; then
-    echo "==> Installing tmux plugin manager..."
-    git clone https://github.com/tmux-plugins/tpm "$TPM_DIR"
-fi
+# Keep machine-local files that were backed up
+for f in .config/zsh/local.zsh .config/git/config.local; do
+  if [[ -e $BACKUP/$f && ! -e $HOME/$f ]]; then
+    cp "$BACKUP/$f" "$HOME/$f"
+    echo "    restored ~/$f"
+  fi
+done
 
-echo ""
-echo "==> Done! Next steps:"
-echo "    1. Open AeroSpace.app and grant accessibility permissions"
-echo "    2. Open Karabiner-Elements, go to Complex Modifications > Add rule"
-echo "       Enable 'Right Command to LCAG' and 'Caps Lock to Ctrl/Esc'"
-echo "    3. Open tmux and press prefix+I to install tmux plugins"
-echo "    4. Open nvim — Lazy.nvim will auto-install plugins on first launch"
+mkdir -p "$HOME/.local/state/zsh" "$HOME/.cache/zsh" "$HOME/.local/bin"
+
+echo
+echo "==> Done. Open a new terminal window."
+echo "    zsh plugins clone on first start; nvim installs plugins, parsers and LSPs on first start."
+echo "    Optional: krew-sync, tenv tf install latest && tenv tf use latest"
+if [[ -d $BACKUP ]]; then echo "    Old files: $BACKUP"; fi

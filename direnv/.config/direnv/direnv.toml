@@ -1,0 +1,6 @@
+# ~/.config/direnv/direnv.toml
+
+[global]
+# Don't print the list of changed variables on every cd
+hide_env_diff = true
+warn_timeout = "10s"

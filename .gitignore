@@ -1,49 +1,12 @@
-# macOS
+# Configs are symlinked from here, so anything apps write into them lands in the repo.
+
 .DS_Store
-.AppleDouble
-.LSOverride
-._*
 
-# Thumbnails
-Thumbs.db
+# zsh: plugins are cloned on first start, compiled files, machine-local overrides
+zsh/.config/zsh/plugins/
+*.zwc
+.zcompdump*
+zsh/.config/zsh/local.zsh
 
-# Files that might appear in the root of a volume
-.DocumentRevisions-V100
-.fseventsd
-.Spotlight-V100
-.TemporaryItems
-.Trashes
-.VolumeIcon.icns
-.com.apple.timemachine.donotpresent
-
-# Directories potentially created on remote AFP share
-.AppleDB
-.AppleDesktop
-Network Trash Folder
-Temporary Items
-.apdisk
-
-# Editor backup files
-*~
-*.swp
-*.swo
-*.swn
-*.bak
-.*.tmp
-
-# IDE specific
-.vscode/
-.idea/
-
-# Logs
-*.log
-
-# Local environment files
-.env
-.env.local
-
-nvim/.config/nvim/lazy-lock.json
-
-# Runtime files written by apps into stow-symlinked config dirs — not for version control
-fish/.config/fish/fish_variables
-nushell/.config/nushell/history.txt
+# git: machine-local identity / signing
+git/.config/git/config.local

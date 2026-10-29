@@ -5,7 +5,7 @@ set -euo pipefail
 shopt -s nullglob dotglob
 
 DOTFILES="$(cd "$(dirname "$0")" && pwd)"
-PACKAGES=(zsh direnv nvim ghostty git tmux)
+PACKAGES=(zsh direnv nvim ghostty git tmux k9s gowall)
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 # ---------- Homebrew ----------
@@ -19,8 +19,9 @@ echo "==> brew bundle"
 brew bundle --file="$DOTFILES/Brewfile"
 
 # ---------- Move real files out of the way ----------
-# Directories several packages (and other tools) share: created for real, never replaced
-SHARED_DIRS=(.config .local .local/bin)
+# Directories several packages (and other tools) share, or that apps write their own files into
+# (k9s config.yaml): created for real, never replaced
+SHARED_DIRS=(.config .local .local/bin .config/k9s .config/gowall)
 
 # Paths a package links, relative to $HOME: targets <pkg> [subdir]
 targets() {

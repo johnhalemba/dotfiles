@@ -10,7 +10,8 @@ adjust-cell-height = 8%
 
 # ---------- Colors ----------
 # Neovim uses a transparent background, so the terminal's melange background shows through.
-theme = melange-dark
+# Switches with macOS appearance; Neovim, tmux, bat, fzf, k9s follow via the 16-color palette.
+theme = light:melange-light,dark:melange-dark
 background-opacity = 0.96
 background-blur = 20
 minimum-contrast = 1.1

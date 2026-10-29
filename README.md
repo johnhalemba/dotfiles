@@ -12,6 +12,19 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `ghostty` | `~/.config/ghostty` | terminal, melange theme, quick terminal on Ctrl+` |
 | `git` | `~/.config/git` | delta pager, sane defaults, global ignore (Terraform plans/state) |
 | `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
+| `k9s` | `~/.config/k9s/skins` | melange skin (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
+| `gowall` | `~/.config/gowall/config.yml` | `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
+
+## Colors
+
+One palette everywhere: [melange](https://github.com/savq/melange-nvim). Ghostty holds it
+(`light:melange-light,dark:melange-dark`, switching with macOS appearance), and the other tools draw
+with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
+Neovim (detects the terminal background), tmux status bar, starship, bat / man / delta
+(`BAT_THEME=ansi`), fzf (`--color=16`), eza, k9s skin.
+
+Wallpapers: pick something warm (e.g. [gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers)),
+then `gowall convert wall.jpg -t melange-nvim` (output in `~/Pictures/gowall`).
 
 `Brewfile` lists every CLI tool, cask and font the configs expect.
 
@@ -54,7 +67,7 @@ switches the cluster in another.
 ## Day to day
 
 ```sh
-cd ~/dotfiles && git pull && stow --restow zsh direnv nvim ghostty git tmux  # new files
+cd ~/dotfiles && git pull && stow --restow zsh direnv nvim ghostty git tmux k9s gowall  # new files
 brew bundle --file=~/dotfiles/Brewfile                                   # new tools
 brew bundle cleanup --file=~/dotfiles/Brewfile                           # what's installed but not listed
 zplugin-update                                                           # zsh plugins

@@ -37,6 +37,13 @@ alias -- -='cd -'  # -- prevents - being parsed as a flag; cd - jumps to previou
 alias vim='nvim'
 
 # =========================================================
+# tmux
+# =========================================================
+
+alias ts='tmux-sessionizer'              # pick a project -> session (prefix f inside tmux)
+alias ta='tmux new-session -A -s main'   # attach to "main", create it if needed
+
+# =========================================================
 # Git
 # =========================================================
 

@@ -5,7 +5,7 @@ set -euo pipefail
 shopt -s nullglob dotglob
 
 DOTFILES="$(cd "$(dirname "$0")" && pwd)"
-PACKAGES=(zsh direnv nvim ghostty git)
+PACKAGES=(zsh direnv nvim ghostty git tmux)
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 # ---------- Homebrew ----------
@@ -19,17 +19,23 @@ echo "==> brew bundle"
 brew bundle --file="$DOTFILES/Brewfile"
 
 # ---------- Move real files out of the way ----------
-# Paths a package links, relative to $HOME: top-level entries, and one level inside .config
+# Directories several packages (and other tools) share: created for real, never replaced
+SHARED_DIRS=(.config .local .local/bin)
+
+# Paths a package links, relative to $HOME: targets <pkg> [subdir]
 targets() {
-  local f g
-  for f in "$DOTFILES/$1"/*; do
-    if [[ ${f##*/} == .config ]]; then
-      for g in "$f"/*; do echo ".config/${g##*/}"; done
+  local f rel
+  for f in "$DOTFILES/$1${2:+/$2}"/*; do
+    rel=${2:+$2/}${f##*/}
+    if [[ " ${SHARED_DIRS[*]} " == *" $rel "* ]]; then
+      targets "$1" "$rel"
     else
-      echo "${f##*/}"
+      echo "$rel"
     fi
   done
 }
+
+for d in "${SHARED_DIRS[@]}"; do mkdir -p "$HOME/$d"; done
 
 for pkg in "${PACKAGES[@]}"; do
   while read -r rel; do
@@ -44,7 +50,6 @@ done
 
 # ---------- Link ----------
 echo "==> stow ${PACKAGES[*]}"
-mkdir -p "$HOME/.config"
 stow --dir="$DOTFILES" --target="$HOME" --restow "${PACKAGES[@]}"
 
 # Keep machine-local files that were backed up
@@ -55,7 +60,7 @@ for f in .config/zsh/local.zsh .config/git/config.local; do
   fi
 done
 
-mkdir -p "$HOME/.local/state/zsh" "$HOME/.cache/zsh" "$HOME/.local/bin"
+mkdir -p "$HOME/.local/state/zsh" "$HOME/.cache/zsh"
 
 echo
 echo "==> Done. Open a new terminal window."

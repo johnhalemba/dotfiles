@@ -23,6 +23,7 @@ brew "direnv"      # per-directory env (.envrc)
 brew "git-delta"   # nicer git diff
 brew "gh"          # GitHub CLI
 brew "stow"        # symlinks this repo into $HOME
+brew "tmux"        # config: ~/.config/tmux, sessions via tmux-sessionizer
 
 # ---------- Languages ----------
 brew "rustup"      # keg-only, PATH set in .zprofile

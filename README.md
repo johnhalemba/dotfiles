@@ -11,6 +11,7 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `nvim` | `~/.config/nvim` | Neovim ≥ 0.12, native `vim.pack`, LSP for Terraform/YAML/Helm/Docker — see [nvim/.config/nvim/README.md](nvim/.config/nvim/README.md) |
 | `ghostty` | `~/.config/ghostty` | terminal, melange theme, quick terminal on Ctrl+` |
 | `git` | `~/.config/git` | delta pager, sane defaults, global ignore (Terraform plans/state) |
+| `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
 
 `Brewfile` lists every CLI tool, cask and font the configs expect.
 
@@ -31,10 +32,29 @@ replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zs
 - `~/.config/git/config.local` — work email, signing key
 - secrets — macOS Keychain via `secret-set NAME` (never in files)
 
+## tmux
+
+Prefix is **Ctrl+Space** (press it twice to send Ctrl+Space to the app, e.g. completion in Neovim).
+
+| Keys | |
+|---|---|
+| `ts` / `ta` (shell) | project picker / attach to `main` |
+| `prefix f` | project picker (fzf over `TMUX_SESSIONIZER_DIRS` + zoxide) → session |
+| `prefix s` / `S` / `X` | list sessions / new session / kill session |
+| `prefix \|` / `-` / `c` | split right / split down / new window (in current dir) |
+| `Ctrl+h/j/k/l` | move between panes **and** Neovim splits |
+| `prefix Ctrl+l` / `Ctrl+k` | clear screen / kill line (the keys navigation took) |
+| `prefix H/J/K/L` | resize (repeatable) |
+| `prefix [` then `v` … `y` | copy mode, select, copy to clipboard |
+| `prefix z` / `d` / `r` | zoom pane / detach / reload config |
+
+Each pane gets its own kubeconfig copy (see the zsh README), so `kc`/`kn` in one pane never
+switches the cluster in another.
+
 ## Day to day
 
 ```sh
-cd ~/dotfiles && git pull && stow --restow zsh direnv nvim ghostty git  # new files
+cd ~/dotfiles && git pull && stow --restow zsh direnv nvim ghostty git tmux  # new files
 brew bundle --file=~/dotfiles/Brewfile                                   # new tools
 brew bundle cleanup --file=~/dotfiles/Brewfile                           # what's installed but not listed
 zplugin-update                                                           # zsh plugins

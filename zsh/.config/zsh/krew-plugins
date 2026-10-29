@@ -1,0 +1,4 @@
+# kubectl plugins installed by `krew-sync`
+neat
+tree
+view-allocations

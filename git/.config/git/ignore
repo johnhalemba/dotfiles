@@ -1,0 +1,15 @@
+# Global gitignore (git reads ~/.config/git/ignore automatically)
+
+# macOS
+.DS_Store
+
+# direnv cache (the .envrc itself is often committed)
+.direnv/
+
+# Terraform: plans and state contain secrets in plain text
+# (tfpo writes ./tfplan, see devops.zsh). Force-add with `git add -f` if needed.
+tfplan
+*.tfplan
+*.tfstate
+*.tfstate.*
+.terraform/

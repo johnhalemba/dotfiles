@@ -1,0 +1,24 @@
+# ~/.config/zsh/local.zsh — machine-specific settings (ignored by git)
+# cp local.zsh.example local.zsh
+
+# Several kubeconfig files instead of one huge ~/.kube/config:
+#   ~/.kube/config + every file in ~/.kube/configs/
+# _kcfg=("$HOME/.kube/config" ~/.kube/configs/*(N.))
+# export KUBECONFIG="${(j.:.)_kcfg}"
+# unset _kcfg
+
+# tmux-sessionizer: folders whose subdirectories are projects (zoxide history is added too)
+# export TMUX_SESSIONIZER_DIRS="$HOME/repos:$HOME/work:$HOME/dotfiles"
+
+# Default resource group for az commands
+# export AZURE_DEFAULTS_GROUP="rg-my-team"
+
+# Terraform: verbose logs only when needed
+# export TF_LOG=DEBUG TF_LOG_PATH=/tmp/terraform.log
+
+# Which names count as production for guard.zsh (zsh pattern)
+# PROD_PATTERN='(#i)(*[^a-z]|)(prod|prd|production|live)([^a-z]*|)'
+
+# Turn off production confirmations / per-window kubeconfig
+# KUBE_GUARD=0
+# TF_GUARD=0

@@ -23,8 +23,14 @@ with the terminal's 16 ANSI colors instead of their own themes, so they switch a
 Neovim (detects the terminal background), tmux status bar, starship, bat / man / delta
 (`BAT_THEME=ansi`), fzf (`--color=16`), eza, k9s skin.
 
-Wallpapers: pick something warm (e.g. [gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers)),
-then `gowall convert wall.jpg -t melange-nvim` (output in `~/Pictures/gowall`).
+Wallpaper: [`wallpapers/melange-night-mountain.jpg`](wallpapers/melange-night-mountain.jpg), 3440×1440
+(ultrawide; 16:9 screens crop the sides). It's `White-Mountain.jpg` from
+[gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers), recolored with
+`gowall convert … -t melange-nvim` (output lands in `~/Pictures/gowall`). Set it on every display:
+
+```sh
+osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/melange-night-mountain.jpg\""
+```
 
 `Brewfile` lists every CLI tool, cask and font the configs expect.
 

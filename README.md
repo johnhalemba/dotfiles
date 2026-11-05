@@ -79,6 +79,14 @@ upstream (pulls only the new upstream commits into the subdirectory):
 git fetch https://git.suckless.org/dwm master && git merge -X subtree=suckless/dwm FETCH_HEAD
 ```
 
+## Boot: GRUB theme (Linux)
+
+`grub/melange/`: melange GRUB theme (JetBrains Mono, the wallpaper cropped to 16:9 and darkened,
+accent orange selection). `grub/install.sh` copies it to `/boot/grub2/themes/melange`, switches
+GRUB to `gfxterm` and regenerates `grub.cfg` (backup: `/etc/default/grub.before-melange`).
+Password for editing entries / the GRUB console: `sudo grub2-setpassword` (normal boots stay
+password-free).
+
 ## Login: dux-greeter (Linux)
 
 [dux-greeter](https://github.com/duxlabs-dev/dux-shell) on greetd, themed like dux-shell (`dms-greeter sync`

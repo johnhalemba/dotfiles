@@ -10,3 +10,14 @@ zsh/.config/zsh/local.zsh
 
 # git: machine-local identity / signing
 git/.config/git/config.local
+
+# suckless: build output (rebuild-suckless builds in place)
+suckless/*/*.o
+suckless/*/*/*.o
+suckless/dwm/dwm
+suckless/st/st
+suckless/dmenu/dmenu
+suckless/dmenu/stest
+suckless/slock/slock
+suckless/slstatus/slstatus
+suckless/slstatus/config.h

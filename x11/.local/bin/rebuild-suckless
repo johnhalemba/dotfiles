@@ -1,0 +1,21 @@
+#!/bin/sh
+# usage: rebuild-suckless [theme]   e.g. rebuild-suckless gruvbox   (themes: ~/dotfiles/suckless/themes/*.h)
+set -e
+cd "$HOME/dotfiles/suckless"
+if [ -n "$1" ]; then
+  [ -f "themes/$1.h" ] || { echo "no theme themes/$1.h" >&2; exit 1; }
+  ln -sfn "$1.h" themes/current.h
+fi
+for p in dwm st dmenu slstatus slock; do
+  (cd "$p" && make clean && make && sudo make install)
+done
+# same colours for the Quickshell bar (it hot-reloads when this file changes)
+mkdir -p ~/.config/quickshell
+{ echo ".pragma library"
+  sed -n 's/^#define \(C_[A-Z0-9_]*\)[[:space:]]*\("#[0-9a-fA-F]*"\).*/var \1 = \2;/p' themes/current.h
+} > ~/.config/quickshell/colors.js
+# and for GTK3 apps (pcmanfm etc.); ~/.config/gtk-3.0/gtk.css imports this
+mkdir -p ~/.config/gtk-3.0
+sed -n 's/^#define C_\([A-Z0-9_]*\)[[:space:]]*"\(#[0-9a-fA-F]*\)".*/@define-color c_\1 \2;/p' themes/current.h \
+  | tr 'A-Z' 'a-z' > ~/.config/gtk-3.0/colors.css
+echo "Done. Super+Ctrl+Q restarts dwm with the new build."

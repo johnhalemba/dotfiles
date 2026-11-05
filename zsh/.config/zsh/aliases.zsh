@@ -53,8 +53,18 @@ alias gd='git diff'
 alias gds='git -c delta.side-by-side=true diff'                     # side-by-side diff (delta)
 
 # =========================================================
-# macOS
+# OS-specific
 # =========================================================
 
-alias flushdns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
+if [[ $OSTYPE == darwin* ]]; then
+  alias flushdns='sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder'
+else
+  # pbcopy/pbpaste like on macOS: Wayland (wl-clipboard) or X11 (xclip)
+  if [[ -n $WAYLAND_DISPLAY ]] && (( $+commands[wl-copy] )); then
+    alias pbcopy='wl-copy' pbpaste='wl-paste --no-newline'
+  elif (( $+commands[xclip] )); then
+    alias pbcopy='xclip -selection clipboard -in' pbpaste='xclip -selection clipboard -out'
+  fi
+  alias flushdns='resolvectl flush-caches'
+fi
 alias pbjq='pbpaste | jq'  # pretty-print JSON from the clipboard

@@ -2,6 +2,8 @@
 # make DISPLAY known to D-Bus/systemd services (notifications, portals, polkit)
 dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
 [ -f ~/.Xresources ] && xrdb -merge ~/.Xresources
+# Secret Service for secret-set / secret / use_secret (zsh + direnv, via secret-tool)
+command -v gnome-keyring-daemon >/dev/null && gnome-keyring-daemon --start --components=secrets >/dev/null
 xset r rate 300 40               # snappier key repeat
 xset s 600 600                   # blank after 10 minutes
 xss-lock -- slock &              # lock on blank and before suspend

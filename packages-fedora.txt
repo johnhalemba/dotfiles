@@ -1,0 +1,48 @@
+# sudo dnf install $(grep -v '^#' ~/dotfiles/packages-fedora.txt)   (install.sh runs this on Fedora)
+# The Linux counterpart of the Brewfile. Not in Fedora's repos, install by hand if needed:
+#   starship (starship.rs install script), ghostty (COPR scottames/ghostty), gowall,
+#   kubectl (pkgs.k8s.io repo), flux, tenv, kubelogin, tflint, krew
+
+# ---------- Shell ----------
+zsh
+neovim
+eza
+bat
+fd-find
+fzf
+zoxide
+ripgrep
+git
+jq
+yq
+direnv
+git-delta
+gh
+stow
+tmux
+tree-sitter-cli
+xclip
+wl-clipboard
+libsecret
+gnome-keyring
+
+# ---------- Kubernetes / Azure (what Fedora packages) ----------
+helm
+k9s
+azure-cli
+
+# ---------- suckless builds (~/dotfiles/suckless, rebuild-suckless) ----------
+gcc
+make
+pkgconf-pkg-config
+libX11-devel
+libXft-devel
+libXinerama-devel
+libXrandr-devel
+libXext-devel
+fontconfig-devel
+freetype-devel
+yajl-devel
+xss-lock
+jetbrains-mono-fonts-all
+google-noto-color-emoji-fonts

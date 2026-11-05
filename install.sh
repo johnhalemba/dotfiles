@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Bootstrap a Mac: Homebrew, Brewfile, then symlink every package into $HOME with stow.
-# Safe to re-run. Anything already in the way is moved to ~/.dotfiles-backup/<timestamp>/.
+# Bootstrap a machine, then symlink every package into $HOME with stow.
+#   macOS:  Homebrew + Brewfile
+#   Fedora: dnf + packages-fedora.txt, plus the x11 package (dwm session, rebuild-suckless)
+# SKIP_PACKAGES=1 ./install.sh only links. Safe to re-run.
+# Anything already in the way is moved to ~/.dotfiles-backup/<timestamp>/.
 set -euo pipefail
 shopt -s nullglob dotglob
 
@@ -8,15 +11,24 @@ DOTFILES="$(cd "$(dirname "$0")" && pwd)"
 PACKAGES=(zsh direnv nvim ghostty git tmux k9s gowall)
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
-# ---------- Homebrew ----------
-if ! command -v brew >/dev/null; then
-  echo "==> Installing Homebrew"
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# ---------- Packages ----------
+if [[ $(uname) == Darwin ]]; then
+  if [[ -z ${SKIP_PACKAGES:-} ]]; then
+    if ! command -v brew >/dev/null; then
+      echo "==> Installing Homebrew"
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
+    echo "==> brew bundle"
+    brew bundle --file="$DOTFILES/Brewfile"
+  fi
+else
+  PACKAGES+=(x11)
+  if [[ -z ${SKIP_PACKAGES:-} ]] && command -v dnf >/dev/null; then
+    echo "==> dnf install (packages-fedora.txt)"
+    sudo dnf install -y $(grep -v '^#' "$DOTFILES/packages-fedora.txt")
+  fi
 fi
-eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
-
-echo "==> brew bundle"
-brew bundle --file="$DOTFILES/Brewfile"
 
 # ---------- Move real files out of the way ----------
 # Directories several packages (and other tools) share, or that apps write their own files into
@@ -67,4 +79,7 @@ echo
 echo "==> Done. Open a new terminal window."
 echo "    zsh plugins clone on first start; nvim installs plugins, parsers and LSPs on first start."
 echo "    Optional: krew-sync, tenv tf install latest && tenv tf use latest"
+if [[ $(uname) != Darwin ]]; then
+  echo "    suckless: rebuild-suckless   (builds ~/dotfiles/suckless with themes/current.h, installs with sudo)"
+fi
 if [[ -d $BACKUP ]]; then echo "    Old files: $BACKUP"; fi

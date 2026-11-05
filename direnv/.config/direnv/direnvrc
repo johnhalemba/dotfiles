@@ -1,12 +1,17 @@
 # ~/.config/direnv/direnvrc — helpers available in every .envrc
 
-# use_secret NAME... : export secrets stored with `secret-set` (macOS Keychain)
+# use_secret NAME... : export secrets stored with `secret-set`
+#   (macOS Keychain, or the Secret Service via secret-tool on Linux)
 #   .envrc:  use_secret ARM_CLIENT_SECRET
 use_secret() {
   local name value
   for name in "$@"; do
-    value=$(security find-generic-password -a "$USER" -s "zsh-secret:$name" -w 2>/dev/null) \
-      || { log_error "secret '$name' not in Keychain (secret-set $name)"; continue; }
+    if [[ $OSTYPE == darwin* ]]; then
+      value=$(security find-generic-password -a "$USER" -s "zsh-secret:$name" -w 2>/dev/null)
+    else
+      value=$(secret-tool lookup service zsh-secret name "$name" 2>/dev/null)
+    fi
+    [[ -n $value ]] || { log_error "secret '$name' not in the keyring (secret-set $name)"; continue; }
     export "$name=$value"
   done
 }

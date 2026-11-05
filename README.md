@@ -1,6 +1,6 @@
 # dotfiles
 
-macOS setup for DevOps work (Kubernetes, Flux, Helm, Terraform, Azure). Small on purpose:
+macOS and Fedora (dwm) setup for DevOps work (Kubernetes, Flux, Helm, Terraform, Azure). Small on purpose:
 one shell, one editor, one terminal. Each tool's config lives in `~/.config` and is symlinked
 from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 
@@ -14,10 +14,16 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
 | `k9s` | `~/.config/k9s/skins` | melange skin (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
 | `gowall` | `~/.config/gowall/config.yml` | `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
+| `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed}` | dwm session started with `startx` |
+
+`suckless/` is not a stow package: it holds the sources of my dwm, st, dmenu, slock and slstatus
+builds (upstream + one commit per patch, imported with their full history), and `suckless/themes/`
+the shared colour header. See [Suckless builds](#suckless-builds-linux).
 
 ## Colors
 
-One palette everywhere: [melange](https://github.com/savq/melange-nvim). Ghostty holds it
+One palette everywhere: [melange](https://github.com/savq/melange-nvim). On Linux, st, dwm, dmenu
+and slock are compiled with the same values (`suckless/themes/melange.h`). Ghostty holds it
 (`light:melange-light,dark:melange-dark`, switching with macOS appearance), and the other tools draw
 with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
 Neovim (detects the terminal background), tmux status bar, starship, bat / man / delta
@@ -41,7 +47,8 @@ git clone git@github.com:johnhalemba/dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
-The script installs Homebrew + the Brewfile and runs `stow`. Existing files that would be
+On macOS the script installs Homebrew + the Brewfile; on Fedora it runs `dnf install` with
+`packages-fedora.txt` and adds the `x11` package. Then it runs `stow` (`SKIP_PACKAGES=1` to only link). Existing files that would be
 replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zsh` and
 `git/config.local` are copied back).
 
@@ -49,7 +56,26 @@ replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zs
 
 - `~/.config/zsh/local.zsh` — e.g. `OBSIDIAN_VAULT`, `KUBECONFIG`, `PROD_PATTERN` (see `local.zsh.example`)
 - `~/.config/git/config.local` — work email, signing key
-- secrets — macOS Keychain via `secret-set NAME` (never in files)
+- secrets — `secret-set NAME` (never in files): macOS Keychain, on Linux the Secret Service through
+  `secret-tool` (gnome-keyring, started from `.xinitrc`)
+
+## Suckless builds (Linux)
+
+```sh
+rebuild-suckless            # build + sudo make install dwm st dmenu slstatus slock with themes/current.h
+rebuild-suckless gruvbox    # switch theme (melange, kanagawa, gruvbox), rebuild everything
+```
+
+It also writes the palette for the Quickshell bar (`~/.config/quickshell/colors.js`) and GTK
+(`~/.config/gtk-3.0/colors.css`). `Super+Ctrl+Q` restarts dwm with the new build.
+
+Each tool keeps its patches as separate commits, so `git log -- suckless/dwm` shows them and
+`git revert <commit>` drops one. Change a setting in `config.h`, rebuild, commit. Following
+upstream (pulls only the new upstream commits into the subdirectory):
+
+```sh
+git fetch https://git.suckless.org/dwm master && git merge -X subtree=suckless/dwm FETCH_HEAD
+```
 
 ## tmux
 

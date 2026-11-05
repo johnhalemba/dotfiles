@@ -12,4 +12,7 @@ binds {
     // dwm: Super+Shift+E file manager, Super+Shift+Q log out (dms had quit on Super+Shift+E)
     Mod+Shift+E hotkey-overlay-title="Files" { spawn "pcmanfm"; }
     Mod+Shift+Q { quit; }
+    // dwm killclient; dms had the colour picker here, moved to Super+Alt+C
+    Mod+Shift+C repeat=false { close-window; }
+    Mod+Alt+C hotkey-overlay-title="Color Picker" { spawn "dms" "ipc" "call" "color-picker" "toggle"; }
 }

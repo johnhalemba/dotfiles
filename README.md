@@ -86,7 +86,8 @@ tty1. dux-shell (bar, launcher, notifications, lock screen) starts with it as th
 
 - `config.kdl`: Polish layout, key repeat 300/40 like dwm, then dux-shell's `dms/*.kdl` includes.
 - `personal.kdl`, included last so its binds win: `Super+P` launcher, `Super+Shift+Return`
-  terminal, `Super+/` key list, `Super+Shift+E` pcmanfm, `Super+Shift+Q` log out (dwm habits).
+  terminal, `Super+/` key list, `Super+Shift+E` pcmanfm, `Super+Shift+Q` log out, `Super+Shift+C` close window (dwm habits;
+  the colour picker moved to `Super+Alt+C`).
   Everything else is dux-shell's stock set: `Super+Shift+/` shows it.
 
 dux-shell's settings are machine-local. On a new machine, point it at the melange theme, stop its

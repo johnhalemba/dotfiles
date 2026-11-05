@@ -21,3 +21,6 @@ suckless/dmenu/stest
 suckless/slock/slock
 suckless/slstatus/slstatus
 suckless/slstatus/config.h
+
+# dux-shell (dms) generated colours, if its Ghostty template is ever switched on again
+ghostty/.config/ghostty/themes/dankcolors

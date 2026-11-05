@@ -15,6 +15,8 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `k9s` | `~/.config/k9s/skins` | melange skin (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
 | `gowall` | `~/.config/gowall/config.yml` | `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
 | `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed}` | dwm session started with `startx` |
+| `niri` (Linux only) | `~/.config/niri/{config.kdl,personal.kdl}` | Niri, Wayland session next to dwm; `dms/` next to it is dux-shell's, generated |
+| `dms` (Linux only) | `~/.config/dms/themes/melange.json` | melange theme for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
 
 `suckless/` is not a stow package: it holds the sources of my dwm, st, dmenu, slock and slstatus
 builds (upstream + one commit per patch, imported with their full history), and `suckless/themes/`
@@ -75,6 +77,28 @@ upstream (pulls only the new upstream commits into the subdirectory):
 
 ```sh
 git fetch https://git.suckless.org/dwm master && git merge -X subtree=suckless/dwm FETCH_HEAD
+```
+
+## Niri + dux-shell (Linux)
+
+A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps
+tty1. dux-shell (bar, launcher, notifications, lock screen) starts with it as the `dms` user service.
+
+- `config.kdl`: Polish layout, key repeat 300/40 like dwm, then dux-shell's `dms/*.kdl` includes.
+- `personal.kdl`, included last so its binds win: `Super+P` launcher, `Super+Shift+Return`
+  terminal, `Super+/` key list, `Super+Shift+E` pcmanfm, `Super+Shift+Q` log out (dwm habits).
+  Everything else is dux-shell's stock set: `Super+Shift+/` shows it.
+
+dux-shell's settings are machine-local. On a new machine, point it at the melange theme, stop its
+Ghostty template (Ghostty has its own melange theme, and that file would land in this repo), and
+lock like dwm does (10 min idle, screen off 30 s after locking, lock before suspend):
+
+```sh
+f=~/.config/dms/settings.json; jq --arg t ~/.config/dms/themes/melange.json \
+  '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$t
+   | .matugenTemplateGhostty=false | .acLockTimeout=600 | .batteryLockTimeout=600
+   | .acPostLockMonitorTimeout=30 | .batteryPostLockMonitorTimeout=30 | .lockBeforeSuspend=true' \
+  "$f" > "$f.new" && mv "$f.new" "$f"
 ```
 
 ## tmux

@@ -1,6 +1,6 @@
 # sudo dnf install $(grep -v '^#' ~/dotfiles/packages-fedora.txt)   (install.sh runs this on Fedora)
-# The Linux counterpart of the Brewfile. Not in Fedora's repos, install by hand if needed:
-#   starship (starship.rs install script), ghostty (COPR scottames/ghostty), gowall,
+# The Linux counterpart of the Brewfile. Not in Fedora's repos (or the dux COPRs), install by hand if needed:
+#   starship (starship.rs install script), gowall,
 #   kubectl (pkgs.k8s.io repo), flux, tenv, kubelogin, tflint, krew
 
 # ---------- Shell ----------
@@ -46,3 +46,15 @@ yajl-devel
 xss-lock
 jetbrains-mono-fonts-all
 google-noto-color-emoji-fonts
+
+# ---------- Niri + dux-shell (Wayland session next to dwm: niri-session on tty2) ----------
+# dms, matugen, ghostty and the newer quickshell (>= 0.3, dux-shell needs it) come from the
+# duxlabs/dms and duxlabs/dux-repo COPRs, which install.sh enables first.
+niri
+xwayland-satellite
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+dms
+matugen
+ghostty
+quickshell

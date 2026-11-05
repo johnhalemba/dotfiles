@@ -1,0 +1,15 @@
+// ~/.config/niri/personal.kdl: my binds, included last in config.kdl so they win over
+// dux-shell's stock set in dms/binds.kdl (which dux-shell may regenerate).
+// Carries the dwm habits that don't fight Niri's own layout keys.
+
+binds {
+    // dmenu habit: Super+P opens the launcher (dms default for Mod+P: cycle display profile)
+    Mod+P hotkey-overlay-title="Application Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    // dwm termcmd
+    Mod+Shift+Return hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
+    // dwm-keys habit: Super+/ lists the binds
+    Mod+Slash hotkey-overlay-title="Keyboard Shortcuts" { spawn "dms" "ipc" "call" "keybinds" "toggle" "niri"; }
+    // dwm: Super+Shift+E file manager, Super+Shift+Q log out (dms had quit on Super+Shift+E)
+    Mod+Shift+E hotkey-overlay-title="Files" { spawn "pcmanfm"; }
+    Mod+Shift+Q { quit; }
+}

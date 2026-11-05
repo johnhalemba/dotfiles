@@ -23,17 +23,22 @@ if [[ $(uname) == Darwin ]]; then
     brew bundle --file="$DOTFILES/Brewfile"
   fi
 else
-  PACKAGES+=(x11)
+  PACKAGES+=(x11 dms niri)  # dwm session, dux-shell theme, niri config
   if [[ -z ${SKIP_PACKAGES:-} ]] && command -v dnf >/dev/null; then
+    echo "==> dnf copr enable duxlabs/dms duxlabs/dux-repo (dux-shell, quickshell >= 0.3, ghostty)"
+    sudo dnf copr enable -y duxlabs/dms
+    sudo dnf copr enable -y duxlabs/dux-repo
     echo "==> dnf install (packages-fedora.txt)"
     sudo dnf install -y $(grep -v '^#' "$DOTFILES/packages-fedora.txt")
+    sudo dnf upgrade -y quickshell   # a Fedora quickshell installed earlier is too old for dux-shell
   fi
 fi
 
 # ---------- Move real files out of the way ----------
 # Directories several packages (and other tools) share, or that apps write their own files into
 # (k9s config.yaml): created for real, never replaced
-SHARED_DIRS=(.config .local .local/bin .config/k9s .config/gowall)
+# (dms + niri: dux-shell writes its own files next to the linked ones)
+SHARED_DIRS=(.config .local .local/bin .config/k9s .config/gowall .config/dms .config/dms/themes .config/niri)
 
 # Paths a package links, relative to $HOME: targets <pkg> [subdir]
 targets() {

@@ -79,6 +79,22 @@ upstream (pulls only the new upstream commits into the subdirectory):
 git fetch https://git.suckless.org/dwm master && git merge -X subtree=suckless/dwm FETCH_HEAD
 ```
 
+## Login: dux-greeter (Linux)
+
+[dux-greeter](https://github.com/duxlabs-dev/dux-shell) on greetd, themed like dux-shell (`dms-greeter sync`
+copies the melange theme and wallpaper). It offers Niri and dwm. It starts every session as
+Wayland, so dwm goes through `suckless/session/dwm-session` (`startx` + `~/.xinitrc`, log in
+`~/.local/state/dwm-session.log`) and `dwm.desktop`, both installed to `/usr/local` by `rebuild-suckless`.
+
+```sh
+sudo dnf install dux-greeter && rebuild-suckless
+dms-greeter enable && dms-greeter sync         # re-run sync after changing the dux-shell theme
+sudo systemctl set-default graphical.target    # greetd starts at boot
+```
+
+Back to the tty login: `dms-greeter uninstall && sudo systemctl set-default multi-user.target`.
+A text login stays on `Ctrl+Alt+F2` either way.
+
 ## Niri + dux-shell (Linux)
 
 A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps

@@ -58,3 +58,4 @@ dms
 matugen
 ghostty
 quickshell
+dux-greeter   # login screen (greetd), see README

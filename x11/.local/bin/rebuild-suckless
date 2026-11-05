@@ -9,6 +9,9 @@ fi
 for p in dwm st dmenu slstatus slock; do
   (cd "$p" && make clean && make && sudo make install)
 done
+# session entry for the greeter (dux-greeter lists /usr/local/share/xsessions)
+sudo install -Dm755 session/dwm-session /usr/local/bin/dwm-session
+sudo install -Dm644 session/dwm.desktop /usr/local/share/xsessions/dwm.desktop
 # same colours for the Quickshell bar (it hot-reloads when this file changes)
 mkdir -p ~/.config/quickshell
 { echo ".pragma library"

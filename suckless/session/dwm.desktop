@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=dwm
+Comment=dwm on X11 (st, dmenu, Quickshell bar), started through startx and ~/.xinitrc
+Exec=/usr/local/bin/dwm-session
+Type=Application
+DesktopNames=dwm

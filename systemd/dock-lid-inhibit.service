@@ -1,0 +1,21 @@
+# /etc/systemd/system/dock-lid-inhibit.service, started by 90-dell-dock-lid.rules
+# Holds a handle-lid-switch inhibitor while the Dell WD25TB4 dock is connected, and stops with it.
+#
+# Why: logind counts the laptop as docked only while an external display is connected AND
+# enabled. When the greeter's compositor exits after login, the LG is briefly not driven, so with
+# the lid closed logind suspended right after the password (2026-11-13: password accepted
+# 21:27:10.98, "Suspending..." 21:27:11.26). handle-lid-switch locks are always honoured
+# (whatever LidSwitchIgnoreInhibited= says), so this covers that gap and nothing else.
+[Unit]
+Description=Ignore the laptop lid while the Dell WD25TB4 dock is connected
+BindsTo=sys-subsystem-usb-delldock.device
+After=sys-subsystem-usb-delldock.device
+
+[Service]
+ExecStart=/usr/bin/systemd-inhibit --what=handle-lid-switch --mode=block \
+  --who="Dell WD25TB4 dock" --why="Clamshell mode: lid closed while docked" sleep infinity
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

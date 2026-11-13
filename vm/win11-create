@@ -4,7 +4,10 @@
 #   16 GB RAM, 6 vCPUs as 1 socket x 3 cores x 2 threads (host: i5-10310U, 4 cores / 8 threads)
 #   120 GB sparse qcow2 on virtio, in the no-CoW subvolume /var/lib/libvirt/images; TRIM shrinks it
 #   virtio network, virtio video, SPICE (clipboard + auto resize once the guest tools are in)
+#   QEMU guest agent channel (clean shutdown, IP, clock fix after host sleep); naming any --channel
+#   drops virt-install's default channels, so it is listed explicitly
 # usage: win11-create [--dry-run]   (needs both ISOs in /var/lib/libvirt/images, see README)
+# (a dry run makes libvirt define a storage pool for the folder of $DISK: keep DISK in $IMG)
 set -eu
 IMG=/var/lib/libvirt/images
 WIN_ISO=${WIN_ISO:-$IMG/Windows11.iso}
@@ -28,4 +31,5 @@ virt-install --connect qemu:///system $dry \
   --disk path="$VIRTIO_ISO",device=cdrom,bus=sata \
   --network network=default,model=virtio \
   --graphics spice --video virtio --channel spicevmc \
+  --channel unix,target.type=virtio,target.name=org.qemu.guest_agent.0 \
   --noautoconsole

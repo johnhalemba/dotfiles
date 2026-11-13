@@ -21,7 +21,8 @@ say() {  # terminal: print; keybind (no terminal): desktop notification
 }
 
 client=""
-for c in sdl-freerdp3 xfreerdp3; do command -v "$c" >/dev/null && { client=$c; break; }; done
+# FreeRDP 3 clients: Fedora names them without the 3 (sdl-freerdp, xfreerdp), others with it
+for c in sdl-freerdp3 sdl-freerdp xfreerdp3 xfreerdp; do command -v "$c" >/dev/null && { client=$c; break; }; done
 [[ -n $client ]] || { say "FreeRDP is not installed (sudo dnf install freerdp)"; exit 1; }
 
 state=$(v domstate "$VM" 2>/dev/null) || { say "there is no VM called $VM (see win11-create)"; exit 1; }

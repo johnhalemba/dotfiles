@@ -90,7 +90,7 @@ password-free).
 ## Boot: Plymouth theme (Linux)
 
 `plymouth/melange/`: Fedora's spinner theme recoloured to melange, for the boot splash and the
-disk / TPM PIN prompt (`#292522` background, orange-bordered field and spinner). The prompt text
+disk / TPM PIN prompt (`#292522` background, orange-bordered field and spinner, Fedora logo at the bottom). The prompt text
 stays in the system font (Noto Sans): in the initramfs Plymouth draws text only with that.
 `plymouth/install.sh` installs it and rebuilds the initramfs; undo with
 `sudo plymouth-set-default-theme -R text`.

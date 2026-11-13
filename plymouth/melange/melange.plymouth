@@ -1,6 +1,9 @@
 # Plymouth theme: melange. Boot splash and the disk / TPM PIN prompt, matching GRUB, the greeter,
 # st/dwm and dux-shell. Built from Fedora's spinner theme (two-step plugin): same layout, its
 # images recoloured (bg #292522, field #34302c, accent #e49b5d, text #ece1d7, icons #c1a78e).
+# watermark.png (bottom, WatermarkVerticalAlignment): the official Fedora logo for dark backgrounds,
+# blue icon + white "f" and wordmark, put together from fedora-logos' start-here.svg and
+# fedora_darkbackground.svg (both ship the "f" see-through, which shows the background).
 # Install: ~/dotfiles/plymouth/install.sh
 [Plymouth Theme]
 Name=Melange

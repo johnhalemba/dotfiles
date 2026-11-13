@@ -1,9 +1,14 @@
 #!/bin/sh
+# From the greeter (dwm-session) this runs without a login shell: add ~/.local/bin for
+# display-setup, dwm-keys, dwm-bar-feed and the rest, and pass it on to dwm and Quickshell
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH"; export PATH ;; esac
 # make DISPLAY known to D-Bus/systemd services (notifications, portals, polkit)
 dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
 [ -f ~/.Xresources ] && xrdb -merge ~/.Xresources
 # Secret Service for secret-set / secret / use_secret (zsh + direnv, via secret-tool)
 command -v gnome-keyring-daemon >/dev/null && gnome-keyring-daemon --start --components=secrets >/dev/null
+display-setup                    # dock: monitor above the laptop, clamshell, or laptop only
+display-watch &                  # ...and again on monitor plug/unplug or lid open/close
 xset r rate 300 40               # snappier key repeat
 xset s 600 600                   # blank after 10 minutes
 xss-lock -- slock &              # lock on blank and before suspend

@@ -1,0 +1,64 @@
+#!/bin/sh
+# display-setup [above|left|right]: arrange screens for the dwm (X11) session.
+#   docked, lid open:   external monitor + laptop panel; the external one sits where the arg says
+#                       relative to the laptop (default: above, laptop centred below it)
+#   docked, lid closed: external monitor only (clamshell); logind doesn't suspend while docked
+#   undocked:           laptop panel only
+# The layout is remembered in $XDG_STATE_HOME/display-layout, so display-watch keeps using it.
+# DRY_RUN=1 display-setup prints the xrandr command instead of running it (LID=closed fakes the lid).
+# Niri does the same from ~/.config/niri/config.kdl (output blocks), so this is X11 only.
+set -eu
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/display-layout"
+if [ $# -gt 0 ]; then
+  case $1 in above|left|right) ;; *) echo "usage: display-setup [above|left|right]" >&2; exit 2 ;; esac
+  mkdir -p "$(dirname "$state")"; echo "$1" > "$state"
+fi
+layout=$(cat "$state" 2>/dev/null || echo above)
+
+lid=open
+for f in /proc/acpi/button/lid/*/state; do
+  [ -r "$f" ] && grep -q closed "$f" && lid=closed
+done
+lid=${LID:-$lid}   # LID=closed DRY_RUN=1 display-setup: test the clamshell case with the lid open
+
+q=$(xrandr --query)
+# connected outputs with their preferred mode (marked +): "NAME WIDTH HEIGHT"
+outputs=$(printf '%s\n' "$q" | awk '
+  / connected/    { name = $1; next }
+  / disconnected/ { name = ""; next }
+  name != "" && /^ +[0-9]+x[0-9]+/ && /\+/ { split($1, m, "x"); print name, m[1], m[2]; name = "" }')
+internal=$(printf '%s\n' "$outputs" | awk '$1 ~ /^eDP/ { print; exit }')
+external=$(printf '%s\n' "$outputs" | awk '$1 !~ /^eDP/ && NF { print; exit }')
+set -- $internal; i=${1:-}; iw=${2:-0}; ih=${3:-0}
+set -- $external; e=${1:-}; ew=${2:-0}; eh=${3:-0}
+max0() { [ "$1" -lt 0 ] && echo 0 || echo "$1"; }
+
+if [ -n "$e" ] && { [ -z "$i" ] || [ "$lid" = closed ]; }; then
+  used="$e"
+  args="--output $e --auto --primary --pos 0x0"
+elif [ -n "$e" ]; then
+  used="$e $i"
+  case $layout in
+    above) epos=0x0;      ipos="$(max0 $(( (ew - iw) / 2 )))x$eh" ;;
+    left)  epos=0x0;      ipos="${ew}x$(max0 $(( (eh - ih) / 2 )))" ;;
+    right) epos="${iw}x0"; ipos="0x$(max0 $(( (eh - ih) / 2 )))" ;;
+  esac
+  args="--output $e --auto --primary --pos $epos --output $i --auto --pos $ipos"
+else
+  used="$i"
+  args="--output $i --auto --primary --pos 0x0"
+fi
+
+# every other output off (also unplugged ones that still hold a mode)
+for o in $(printf '%s\n' "$q" | awk '/ (dis)?connected/ { print $1 }'); do
+  case " $used " in *" $o "*) ;; *) args="$args --output $o --off" ;; esac
+done
+
+if [ -n "${DRY_RUN:-}" ]; then
+  echo "lid=$lid layout=$layout internal=$i(${iw}x$ih) external=$e(${ew}x$eh)"
+  echo "xrandr $args"
+else
+  # shellcheck disable=SC2086 # word splitting is intended, names have no spaces
+  xrandr $args
+fi

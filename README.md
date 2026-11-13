@@ -100,8 +100,25 @@ dms-greeter enable && dms-greeter sync         # re-run sync after changing the 
 sudo systemctl set-default graphical.target    # greetd starts at boot
 ```
 
+After every `dms-greeter enable` / `sync`, check `ls -Z /etc/greetd/config.toml` shows `xdm_etc_t`
+and `root root`. Once it came out as a user-owned temp file (`initrc_tmp_t`), SELinux blocked
+greetd and tty1 stayed black. Fix:
+`sudo chown root:root /etc/greetd/config.toml && sudo chmod 644 /etc/greetd/config.toml && sudo restorecon -v /etc/greetd/config.toml`.
+
 Back to the tty login: `dms-greeter uninstall && sudo systemctl set-default multi-user.target`.
 A text login stays on `Ctrl+Alt+F2` either way.
+
+## Displays: dock and clamshell (Linux)
+
+Docked, the LG ultrawide sits **above** the laptop panel, which is centred below it. Lid closed
+(clamshell) leaves only the LG; undocked, only the laptop. While docked, logind ignores the lid
+(`HandleLidSwitchDocked=ignore`, Fedora's default), so closing it doesn't suspend.
+
+- **Niri**: `output` blocks in `niri/.config/niri/config.kdl` (the LG matched by make/model/serial,
+  since the dock's connector name can change). Niri turns the panel off with the lid by itself.
+- **dwm**: `display-setup` runs from `.xinitrc`; `display-watch` re-runs it on plug/unplug and lid
+  open/close. `display-setup left|right|above` moves the monitor (remembered), and
+  `DRY_RUN=1 display-setup` prints the `xrandr` command without running it.
 
 ## Niri + dux-shell (Linux)
 

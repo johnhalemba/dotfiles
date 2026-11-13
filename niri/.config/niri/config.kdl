@@ -65,10 +65,22 @@ input {
 // Find more information on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Outputs
 // Remember to uncomment the node by removing "/-"!
-/-output "eDP-2" {
-    mode "2560x1600@239.998993"
-    position x=2560 y=0
-    variable-refresh-rate
+// Docked: LG ultrawide on top, laptop panel centred below it.
+// Lid closed (clamshell): niri turns eDP-1 off by itself and moves its workspaces to the LG;
+// logind ignores the lid while docked (HandleLidSwitchDocked=ignore), so it doesn't suspend.
+// Positions are logical pixels: eDP-1 is 1920/1.25 = 1536 wide, x = (3440 - 1536) / 2 = 952.
+// The LG is matched by make/model/serial, since the dock's connector name (DP-5) can change.
+output "LG Electronics LG ULTRAWIDE 409NTXRBJ274" {
+    mode "3440x1440@99.997"
+    scale 1
+    position x=0 y=0
+    focus-at-startup
+}
+
+output "eDP-1" {
+    mode "1920x1080@60.010"
+    scale 1.25
+    position x=952 y=1440
 }
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:

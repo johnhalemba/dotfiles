@@ -122,6 +122,10 @@ Docked, the LG ultrawide sits **above** the laptop panel, which is centred below
 (clamshell) leaves only the LG; undocked, only the laptop. While docked, logind ignores the lid
 (`HandleLidSwitchDocked=ignore`, Fedora's default), so closing it doesn't suspend.
 
+- **logind**: `systemd/50-lid-external-power.conf` ignores the lid on external power. logind
+  counts the laptop as docked only while the external display is *enabled*; at login the greeter's
+  compositor exits, the LG is briefly not driven, and with the lid closed it suspended right after
+  the password. On battery the lid still suspends.
 - **Niri**: `output` blocks in `niri/.config/niri/config.kdl` (the LG matched by make/model/serial,
   since the dock's connector name can change). Niri turns the panel off with the lid by itself.
 - **dwm**: `display-setup` runs from `.xinitrc`; `display-watch` re-runs it on plug/unplug and lid

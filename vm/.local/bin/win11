@@ -1,0 +1,64 @@
+#!/bin/bash
+# win11 [FREERDP-ARGS...]: open the Windows 11 VM over Remote Desktop (Super+Alt+W in Niri / dwm).
+# Starts or resumes the VM when needed and waits until Windows accepts RDP.
+#   user:     $WIN11_USER, default jjhal. A Microsoft account may want its e-mail address instead.
+#   password: the keyring secret WIN11_PASSWORD (`secret-set WIN11_PASSWORD`), handed to FreeRDP on
+#             stdin, never on the command line; without it FreeRDP asks in its own window.
+#   extra args go to FreeRDP, e.g. `win11 /f` for full screen.
+# For boot screens / Windows Update / RDP trouble use: virt-viewer -c qemu:///system --attach win11
+# WIN11_QUIET=1: print messages instead of sending desktop notifications (tests)
+set -euo pipefail
+
+VM=win11
+CONN=qemu:///system
+USER_NAME=${WIN11_USER:-jjhal}
+WAIT=180   # seconds to wait for a cold boot
+
+v() { virsh -c "$CONN" "$@"; }
+say() {  # terminal: print; keybind (no terminal): desktop notification
+  if [[ -t 2 || -n ${WIN11_QUIET:-} ]]; then echo "win11: $1" >&2
+  else notify-send -a win11 -i computer "Windows 11" "$1" 2>/dev/null || true; fi
+}
+
+client=""
+for c in sdl-freerdp3 xfreerdp3; do command -v "$c" >/dev/null && { client=$c; break; }; done
+[[ -n $client ]] || { say "FreeRDP is not installed (sudo dnf install freerdp)"; exit 1; }
+
+state=$(v domstate "$VM" 2>/dev/null) || { say "there is no VM called $VM (see win11-create)"; exit 1; }
+case $state in
+  running) ;;
+  paused)  v resume "$VM" >/dev/null ;;
+  *)       say "starting Windows…"; v start "$VM" >/dev/null ;;
+esac
+
+# The guest agent knows the address once Windows is up; DHCP leases know it a little earlier.
+addr() {
+  { v domifaddr "$VM" --source agent 2>/dev/null; v domifaddr "$VM" --source lease 2>/dev/null; } |
+    awk '$3 == "ipv4" && $4 !~ /^127\./ { sub(/\/.*/, "", $4); print $4; exit }' || true
+}  # (|| true: awk exits at the first address, virsh then gets SIGPIPE, and pipefail would fail)
+ip=""
+for ((t = 0; t < WAIT; t += 2)); do
+  ip=$(addr)
+  if [[ -n $ip ]] && nc -z -w1 "$ip" 3389 2>/dev/null; then break; fi
+  ip=""; sleep 2
+done
+[[ -n $ip ]] || { say "Windows did not accept Remote Desktop within ${WAIT}s (is it enabled?)"; exit 1; }
+
+args=(
+  /v:"$ip" /u:"$USER_NAME"
+  /t:"Windows 11"
+  /dynamic-resolution       # window size = Windows resolution
+  +clipboard /sound         # shared clipboard, sound to the host
+  /drive:home,"$HOME"       # Linux home as a drive in Explorer ("home on <host>")
+  /cert:tofu                # trust the VM's self-signed certificate on first use, then pin it
+  +auto-reconnect
+  "$@"
+)
+
+password=$(secret-tool lookup service zsh-secret name WIN11_PASSWORD 2>/dev/null || true)
+if [[ -n $password ]]; then
+  # /from-stdin: FreeRDP reads the missing credentials (the password) from stdin
+  exec "$client" "${args[@]}" /from-stdin:force <<<"$password"
+else
+  exec "$client" "${args[@]}"
+fi

@@ -60,3 +60,6 @@ matugen
 ghostty
 quickshell
 dux-greeter   # login screen (greetd), see README
+
+# ---------- Windows 11 VM (win11, win11-create) ----------
+freerdp

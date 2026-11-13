@@ -23,7 +23,7 @@ if [[ $(uname) == Darwin ]]; then
     brew bundle --file="$DOTFILES/Brewfile"
   fi
 else
-  PACKAGES+=(x11 dms niri)  # dwm session, dux-shell theme, niri config
+  PACKAGES+=(x11 dms niri vm)  # dwm session, dux-shell theme, niri config, win11 VM commands
   if [[ -z ${SKIP_PACKAGES:-} ]] && command -v dnf >/dev/null; then
     echo "==> dnf copr enable duxlabs/dms duxlabs/dux-repo (dux-shell, quickshell >= 0.3, ghostty)"
     sudo dnf copr enable -y duxlabs/dms

@@ -15,4 +15,6 @@ binds {
     // dwm killclient; dms had the colour picker here, moved to Super+Alt+C
     Mod+Shift+C repeat=false { close-window; }
     Mod+Alt+C hotkey-overlay-title="Color Picker" { spawn "dms" "ipc" "call" "color-picker" "toggle"; }
+    // Windows 11 VM over Remote Desktop (starts it if needed); same key in dwm
+    Mod+Alt+W hotkey-overlay-title="Windows 11 VM" { spawn "win11"; }
 }

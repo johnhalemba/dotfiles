@@ -82,6 +82,7 @@ static const Key keys[] = {
 	{ 0,                XF86XK_MonBrightnessUp,   spawn, {.v = brup } },
 	{ 0,                XF86XK_MonBrightnessDown, spawn, {.v = brdown } },
 	{ MODKEY|ShiftMask, XK_l,     spawn, {.v = lockcmd } },
+	{ MODKEY|Mod1Mask,  XK_l,     spawn, {.v = lockcmd } },  /* same as Niri; Keychron M2 */
 	{ MODKEY|ShiftMask, XK_w,     spawn, SHCMD("firefox") },
 	{ MODKEY|ShiftMask, XK_e,     spawn, SHCMD("pcmanfm") },
 	{ 0,                XK_Print, spawn, SHCMD("maim -s | xclip -selection clipboard -t image/png") },

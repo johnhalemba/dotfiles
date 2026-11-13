@@ -127,6 +127,13 @@ Keychron Launcher / VIA work in Brave over WebHID (install command in the file).
 (Launcher's Export, any Save/Open) come from the GTK portal: `niri/.config/xdg-desktop-portal/`.
 The GNOME portal would hand them to Nautilus, which isn't installed.
 
+Keymap (`keychron/`): `v10-max-universal.json` is generated from my original export by
+`make-universal.py`, which documents every key. The Mac/Win switch selects layers 0+1 or 2+3;
+both now do the same jobs in the same places (Ctrl | Opt/Alt | Cmd/Super, Caps = Ctrl/Esc,
+right space = Right Option/AltGr for Polish, Fn layer with H/J/K/L arrows, macro column
+M1 screenshot, M2 lock, M3 launcher, M4 overview). Linux → switch on **Win**, macOS → **Mac**.
+Import in Keychron Launcher (keep `v10-max-original.json` to go back).
+
 ## Niri + dux-shell (Linux)
 
 A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps

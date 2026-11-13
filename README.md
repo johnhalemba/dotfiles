@@ -87,6 +87,14 @@ GRUB to `gfxterm` and regenerates `grub.cfg` (backup: `/etc/default/grub.before-
 Password for editing entries / the GRUB console: `sudo grub2-setpassword` (normal boots stay
 password-free).
 
+## Boot: Plymouth theme (Linux)
+
+`plymouth/melange/`: Fedora's spinner theme recoloured to melange, for the boot splash and the
+disk / TPM PIN prompt (`#292522` background, orange-bordered field and spinner). The prompt text
+stays in the system font (Noto Sans): in the initramfs Plymouth draws text only with that.
+`plymouth/install.sh` installs it and rebuilds the initramfs; undo with
+`sudo plymouth-set-default-theme -R text`.
+
 ## Login: dux-greeter (Linux)
 
 [dux-greeter](https://github.com/duxlabs-dev/dux-shell) on greetd, themed like dux-shell (`dms-greeter sync`

@@ -60,6 +60,8 @@ matugen
 ghostty
 quickshell
 dux-greeter   # login screen (greetd), see README
+plymouth-theme-spinner   # boot splash + PIN prompt theme base (plymouth/install.sh)
+plymouth-plugin-label
 
 # ---------- Windows 11 VM (win11, win11-create) ----------
 freerdp

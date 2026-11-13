@@ -25,6 +25,7 @@ xclip
 wl-clipboard
 libsecret
 gnome-keyring
+gnome-keyring-pam   # unlocks the login keyring at login (Brave, secret-tool)
 
 # ---------- Kubernetes / Azure (what Fedora packages) ----------
 helm

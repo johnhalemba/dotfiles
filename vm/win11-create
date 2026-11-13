@@ -1,0 +1,31 @@
+#!/bin/sh
+# win11-create: define and start the Windows 11 VM (section 9.2 of my Fedora notes, as one command).
+#   q35 + UEFI with Secure Boot (Microsoft keys enrolled) + emulated TPM 2.0 (Windows 11 requires both)
+#   16 GB RAM, 6 vCPUs as 1 socket x 3 cores x 2 threads (host: i5-10310U, 4 cores / 8 threads)
+#   120 GB sparse qcow2 on virtio, in the no-CoW subvolume /var/lib/libvirt/images; TRIM shrinks it
+#   virtio network, virtio video, SPICE (clipboard + auto resize once the guest tools are in)
+# usage: win11-create [--dry-run]   (needs both ISOs in /var/lib/libvirt/images, see README)
+set -eu
+IMG=/var/lib/libvirt/images
+WIN_ISO=${WIN_ISO:-$IMG/Windows11.iso}
+VIRTIO_ISO=${VIRTIO_ISO:-$IMG/virtio-win.iso}
+DISK=${DISK:-$IMG/win11.qcow2}
+
+dry=""
+[ "${1:-}" = --dry-run ] && dry="--dry-run --print-xml"
+
+# shellcheck disable=SC2086 # $dry is two words or none
+virt-install --connect qemu:///system $dry \
+  --name win11 --osinfo win11 \
+  --memory 16384 \
+  --vcpus 6,sockets=1,cores=3,threads=2 \
+  --cpu host-passthrough,cache.mode=passthrough \
+  --machine q35 \
+  --boot firmware=efi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=yes,firmware.feature1.name=enrolled-keys,firmware.feature1.enabled=yes \
+  --tpm backend.type=emulator,backend.version=2.0,model=tpm-crb \
+  --disk path="$DISK",size=120,format=qcow2,bus=virtio,cache=none,io=native,discard=unmap \
+  --cdrom "$WIN_ISO" \
+  --disk path="$VIRTIO_ISO",device=cdrom,bus=sata \
+  --network network=default,model=virtio \
+  --graphics spice --video virtio --channel spicevmc \
+  --noautoconsole

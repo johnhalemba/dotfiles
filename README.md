@@ -134,6 +134,15 @@ right space = Right Option/AltGr for Polish, Fn layer with H/J/K/L arrows, macro
 M1 screenshot, M2 lock, M3 launcher, M4 overview). Linux → switch on **Win**, macOS → **Mac**.
 Import in Keychron Launcher (keep `v10-max-original.json` to go back).
 
+## Windows 11 VM (Linux)
+
+`vm/win11-create` defines and starts the VM with one `virt-install` command (q35, UEFI Secure
+Boot, TPM 2.0, 16 GB, 6 vCPUs, 120 GB virtio disk in the no-CoW `/var/lib/libvirt/images`
+subvolume, virtio network/video, SPICE). `--dry-run` prints the XML. ISOs go in that folder as
+`Windows11.iso` and `virtio-win.iso`. In Setup: **Load driver** → virtio CD → `viostor\w11\amd64`
+(disk) and `NetKVM\w11\amd64` (network); afterwards run `virtio-win-guest-tools.exe`.
+Remove: `virsh -c qemu:///system undefine win11 --nvram --tpm --remove-all-storage`.
+
 ## Niri + dux-shell (Linux)
 
 A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps

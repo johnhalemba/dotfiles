@@ -120,6 +120,13 @@ Docked, the LG ultrawide sits **above** the laptop panel, which is centred below
   open/close. `display-setup left|right|above` moves the monitor (remembered), and
   `DRY_RUN=1 display-setup` prints the `xrandr` command without running it.
 
+## Keychron (Linux)
+
+`udev/60-keychron-hid.rules`: lets the logged-in user open Keychron raw HID devices, so
+Keychron Launcher / VIA work in Brave over WebHID (install command in the file). File dialogs
+(Launcher's Export, any Save/Open) come from the GTK portal: `niri/.config/xdg-desktop-portal/`.
+The GNOME portal would hand them to Nautilus, which isn't installed.
+
 ## Niri + dux-shell (Linux)
 
 A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps

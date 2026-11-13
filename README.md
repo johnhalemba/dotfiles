@@ -143,6 +143,11 @@ subvolume, virtio network/video, SPICE). `--dry-run` prints the XML. ISOs go in 
 (disk) and `NetKVM\w11\amd64` (network); afterwards run `virtio-win-guest-tools.exe`.
 Remove: `virsh -c qemu:///system undefine win11 --nvram --tpm --remove-all-storage`.
 
+With Docker on the same machine, VMs get an address but no internet: Docker sets the
+`FORWARD` policy to `DROP`, which also drops libvirt's NAT traffic. `docker/daemon.json`
+(`"ip-forward-no-drop": true`, Docker ≥ 28) stops that; firewalld still filters forwarding:
+`sudo install -m644 ~/dotfiles/docker/daemon.json /etc/docker/ && sudo systemctl restart docker && sudo iptables -P FORWARD ACCEPT`.
+
 ## Niri + dux-shell (Linux)
 
 A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps

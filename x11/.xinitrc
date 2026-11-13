@@ -21,7 +21,6 @@ picom -b &
 # dunst &  (replaced by the Quickshell notification server, section 7.11)
 # lxpolkit &  (replaced by the Quickshell polkit agent, PolkitDialog.qml)
 udiskie &                        # USB automount
-# slstatus &                       # removed again in 7.10, when Quickshell takes over
 # Super+Ctrl+Q restarts dwm (windows stay open), Super+Shift+Q logs out
 rm -f "$XDG_RUNTIME_DIR/dwm-stop"
 while [ ! -e "$XDG_RUNTIME_DIR/dwm-stop" ]; do

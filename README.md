@@ -18,7 +18,7 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `niri` (Linux only) | `~/.config/niri/{config.kdl,personal.kdl}` | Niri, Wayland session next to dwm; `dms/` next to it is dux-shell's, generated |
 | `dms` (Linux only) | `~/.config/dms/themes/melange.json` | melange theme for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
 
-`suckless/` is not a stow package: it holds the sources of my dwm, st, dmenu, slock and slstatus
+`suckless/` is not a stow package: it holds the sources of my dwm, st, dmenu and slock
 builds (upstream + one commit per patch, imported with their full history), and `suckless/themes/`
 the shared colour header. See [Suckless builds](#suckless-builds-linux).
 
@@ -64,7 +64,7 @@ replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zs
 ## Suckless builds (Linux)
 
 ```sh
-rebuild-suckless            # build + sudo make install dwm st dmenu slstatus slock with themes/current.h
+rebuild-suckless            # build + sudo make install dwm st dmenu slock with themes/current.h
 rebuild-suckless gruvbox    # switch theme (melange, kanagawa, gruvbox), rebuild everything
 ```
 
@@ -166,6 +166,23 @@ With Docker on the same machine, VMs get an address but no internet: Docker sets
 `FORWARD` policy to `DROP`, which also drops libvirt's NAT traffic. `docker/daemon.json`
 (`"ip-forward-no-drop": true`, Docker ≥ 28) stops that; firewalld still filters forwarding:
 `sudo install -m644 ~/dotfiles/docker/daemon.json /etc/docker/ && sudo systemctl restart docker && sudo iptables -P FORWARD ACCEPT`.
+
+## Services trimmed (Linux)
+
+Off or on demand, to keep the base small (all reversible with the opposite `systemctl` command):
+
+- **Docker** starts on the first `docker` command (`docker.socket`), not at boot.
+- **ModemManager** off: no WWAN modem in this laptop.
+- **libvirtd** off: the modular daemons (`virtqemud`, `virtnetworkd`, …, with `virtproxyd` on the
+  old socket path) already do its job.
+- **sshd** off and `ssh` removed from firewalld's `public` zone: nobody logs in here over SSH.
+
+```sh
+sudo systemctl disable --now docker.service containerd.service && sudo systemctl enable --now docker.socket
+sudo systemctl disable --now ModemManager.service
+sudo systemctl disable --now libvirtd.service libvirtd.socket libvirtd-ro.socket libvirtd-admin.socket
+sudo systemctl disable --now sshd.service && sudo firewall-cmd --permanent --zone=public --remove-service=ssh && sudo firewall-cmd --reload
+```
 
 ## Niri + dux-shell (Linux)
 

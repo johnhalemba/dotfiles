@@ -1,0 +1,11 @@
+#!/bin/sh
+# dwm-session: start the dwm X session from a greetd greeter (dux-greeter).
+# The greeter starts every session as Wayland and runs no X server, so this fixes the session
+# type and runs startx with ~/.xinitrc, which keeps tty1 behaviour: Super+Shift+Q ends the
+# session and greetd shows the greeter again. Installed to /usr/local/bin by rebuild-suckless.
+export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=dwm
+unset WAYLAND_DISPLAY
+log="${XDG_STATE_HOME:-$HOME/.local/state}/dwm-session.log"
+mkdir -p "$(dirname "$log")"
+# -keeptty: Xorg runs rootless on the VT greetd gave this session (startx adds vt$XDG_VTNR)
+exec startx "$HOME/.xinitrc" -- -keeptty >"$log" 2>&1

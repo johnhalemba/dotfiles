@@ -1,0 +1,17 @@
+#!/bin/sh
+# display-watch: re-run display-setup when a monitor is plugged in/out or the lid opens/closes.
+# Started from ~/.xinitrc; exits with the X server. Polls every 2 s (reads a few sysfs files,
+# no root daemon such as acpid needed).
+sig() {
+  cat /sys/class/drm/card*-*/status /proc/acpi/button/lid/*/state 2>/dev/null | tr -d ' \n'
+}
+last=$(sig)
+while xset q >/dev/null 2>&1; do
+  sleep 2
+  now=$(sig)
+  if [ "$now" != "$last" ]; then
+    sleep 1            # let the dock / EDID settle before asking xrandr
+    display-setup || true
+    last=$(sig)
+  fi
+done

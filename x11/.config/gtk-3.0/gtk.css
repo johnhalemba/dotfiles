@@ -1,0 +1,72 @@
+/* Palette from ~/src/suckless/themes/current.h, written by rebuild-suckless */
+@import url("colors.css");
+
+/* names Adwaita and apps read */
+@define-color theme_bg_color @c_bg;
+@define-color theme_fg_color @c_fg;
+@define-color theme_base_color @c_bg;
+@define-color theme_text_color @c_fg;
+@define-color theme_selected_bg_color @c_accent;
+@define-color theme_selected_fg_color @c_bg;
+@define-color insensitive_fg_color @c_muted;
+@define-color borders @c_bg_alt;
+
+window, dialog, .background, menu, .menu, popover, tooltip.background,
+toolbar, .toolbar, headerbar, statusbar, notebook, notebook > header,
+scrolledwindow, viewport {
+  background-color: @c_bg;
+  color: @c_fg;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* file views: libfm icon/list views, tree views, places pane */
+.view, iconview, treeview, textview text, list, row, placessidebar, .sidebar {
+  background-color: @c_bg;
+  color: @c_fg;
+}
+.sidebar, placessidebar, placessidebar list { background-color: @c_0; }
+treeview header button {
+  background-color: @c_bg_alt;
+  color: @c_muted;
+  border-color: @c_0;
+  background-image: none;
+}
+
+.view:selected, iconview:selected, treeview:selected, row:selected,
+.view:selected:focus, iconview:selected:focus, row:selected:focus,
+menuitem:hover, menu menuitem:hover, selection, *:selected {
+  background-color: @c_accent;
+  color: @c_bg;
+}
+.view:hover, row:hover { background-color: @c_bg_alt; }
+iconview:drop(active), .view.dnd { box-shadow: inset 0 0 0 1px @c_accent; }
+
+/* controls */
+button, entry, spinbutton, combobox button, notebook tab {
+  background-color: @c_bg_alt;
+  background-image: none;
+  color: @c_fg;
+  border-color: @c_0;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button:hover, notebook tab:hover { background-color: shade(@c_bg_alt, 1.25); }
+button:active, button:checked, notebook tab:checked {
+  background-color: @c_accent;
+  color: @c_bg;
+}
+button.flat { background-color: transparent; }
+button.flat:hover { background-color: @c_bg_alt; }
+entry:focus { border-color: @c_accent; box-shadow: inset 0 0 0 1px @c_accent; }
+*:disabled, label:disabled { color: @c_muted; }
+
+/* misc */
+scrollbar, scrollbar trough { background-color: @c_bg; border: none; }
+scrollbar slider { background-color: @c_muted; border: none; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: @c_accent; }
+separator, paned > separator { background-color: @c_0; background-image: none; }
+progressbar progress, levelbar block.filled { background-color: @c_accent; border-color: @c_accent; }
+tooltip, tooltip * { background-color: @c_0; color: @c_fg; border-color: @c_bg_alt; }
+.error, .destructive-action { color: @c_urgent; }

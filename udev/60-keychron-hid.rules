@@ -1,0 +1,7 @@
+# Keychron keyboards (vendor 3434, e.g. V10 Max 09a0, Keychron Link receiver d030): let the
+# logged-in user open their raw HID interfaces, so Keychron Launcher / VIA work over WebHID
+# in Brave or Chrome. uaccess grants an ACL only to the user at the active seat (no world-
+# readable device); it needs a file sorted before 73-seat-late.rules, hence 60-.
+# Install: sudo install -m644 ~/dotfiles/udev/60-keychron-hid.rules /etc/udev/rules.d/
+#          sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"

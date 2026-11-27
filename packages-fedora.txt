@@ -1,0 +1,126 @@
+# sudo dnf install $(grep -v '^#' ~/dotfiles/packages-fedora.txt)   (install.sh runs this on Fedora)
+# The Linux counterpart of the Brewfile. Not in Fedora's repos (or the dux COPRs), install by hand if needed:
+#   starship (starship.rs install script), gowall,
+#   kubectl (pkgs.k8s.io repo), flux, tenv, kubelogin, tflint, krew
+
+# ---------- Shell ----------
+zsh
+neovim
+eza
+bat
+fd-find
+fzf
+zoxide
+ripgrep
+git
+jq
+yq
+direnv
+git-delta
+gh
+stow
+tmux
+tree-sitter-cli
+xclip
+wl-clipboard
+libsecret
+gnome-keyring
+gnome-keyring-pam   # unlocks the login keyring at login (Brave, secret-tool)
+
+# ---------- Kubernetes / Azure (what Fedora packages) ----------
+helm
+k9s
+azure-cli
+
+# ---------- suckless builds (~/dotfiles/suckless, rebuild-suckless) ----------
+gcc
+make
+pkgconf-pkg-config
+libX11-devel
+libXft-devel
+libXinerama-devel
+libXrandr-devel
+libXext-devel
+fontconfig-devel
+freetype-devel
+yajl-devel
+xss-lock
+jetbrains-mono-fonts-all
+google-noto-color-emoji-fonts
+
+# ---------- Niri + dux-shell (Wayland session next to dwm: niri-session on tty2) ----------
+# dms, matugen, ghostty and the newer quickshell (>= 0.3, dux-shell needs it) come from the
+# duxlabs/dms and duxlabs/dux-repo COPRs, which install.sh enables first.
+niri
+xwayland-satellite
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+dms
+matugen
+ghostty
+quickshell
+dux-greeter   # login screen (greetd), see README
+plymouth-theme-spinner   # boot splash + PIN prompt theme base (plymouth/install.sh)
+plymouth-plugin-label
+
+# ---------- Windows 11 VM (win11, win11-create) ----------
+freerdp
+qemu-kvm
+libvirt-daemon-kvm
+libvirt-daemon-config-network
+virt-install
+virt-manager
+virt-viewer
+swtpm
+edk2-ovmf
+
+# ---------- dwm session (.xinitrc, dwm keys, quickshell bar) ----------
+xorg-x11-server-Xorg
+xorg-x11-xinit
+xorg-x11-xauth
+xorg-x11-drv-libinput
+xrandr
+xrdb
+xset
+xsetroot
+setxkbmap
+xmessage
+picom
+udiskie
+lxpolkit
+feh
+maim
+brightnessctl
+pcmanfm
+gvfs
+papirus-icon-theme
+seahorse
+
+# ---------- Desktop apps / hardware ----------
+firefox
+mpv
+zathura
+zathura-pdf-poppler
+latexmk
+texlive-scheme-basic
+texlive-collection-langpolish
+htop
+rsync
+ifuse
+libimobiledevice-utils
+kf6-kimageformats
+google-noto-sans-fonts   # the Plymouth PIN prompt draws its text with it
+langpacks-pl
+NetworkManager-tui
+libva-utils
+fprintd
+fprintd-pam
+thermald
+snapper
+kmscon
+
+# Outside Fedora's repos, install.sh adds the repos and installs them:
+#   RPM Fusion: ffmpeg (swapped for ffmpeg-free), intel-media-driver
+#   brave-origin (Brave repo), code (VS Code repo),
+#   docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin (Docker repo)
+#   Flatpak (Flathub): md.obsidian.Obsidian

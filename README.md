@@ -1,6 +1,6 @@
 # dotfiles
 
-macOS setup for DevOps work (Kubernetes, Flux, Helm, Terraform, Azure). Small on purpose:
+macOS and Fedora (dwm) setup for DevOps work (Kubernetes, Flux, Helm, Terraform, Azure). Small on purpose:
 one shell, one editor, one terminal. Each tool's config lives in `~/.config` and is symlinked
 from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 
@@ -14,10 +14,18 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
 | `k9s` | `~/.config/k9s/skins` | melange skin (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
 | `gowall` | `~/.config/gowall/config.yml` | `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
+| `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed,display-setup,display-watch}`, `~/.config/{quickshell,picom,udiskie}`, GTK 3 `gtk.css`/`settings.ini`, fontconfig Nerd Font fallback | dwm session started with `startx`, its Quickshell bar and desktop bits |
+| `niri` (Linux only) | `~/.config/niri/{config.kdl,personal.kdl}` | Niri, Wayland session next to dwm; `dms/` next to it is dux-shell's, generated |
+| `dms` (Linux only) | `~/.config/dms/themes/melange.json` | melange theme for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
+
+`suckless/` is not a stow package: it holds the sources of my dwm, st, dmenu and slock
+builds (upstream + one commit per patch, imported with their full history), and `suckless/themes/`
+the shared colour header. See [Suckless builds](#suckless-builds-linux).
 
 ## Colors
 
-One palette everywhere: [melange](https://github.com/savq/melange-nvim). Ghostty holds it
+One palette everywhere: [melange](https://github.com/savq/melange-nvim). On Linux, st, dwm, dmenu
+and slock are compiled with the same values (`suckless/themes/melange.h`). Ghostty holds it
 (`light:melange-light,dark:melange-dark`, switching with macOS appearance), and the other tools draw
 with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
 Neovim (detects the terminal background), tmux status bar, starship, bat / man / delta
@@ -41,15 +49,185 @@ git clone git@github.com:johnhalemba/dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
-The script installs Homebrew + the Brewfile and runs `stow`. Existing files that would be
+On macOS the script installs Homebrew + the Brewfile; on Fedora it runs `dnf install` with
+`packages-fedora.txt` and adds the `x11` package. Then it runs `stow` (`SKIP_PACKAGES=1` to only link). Existing files that would be
 replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zsh` and
-`git/config.local` are copied back).
+`git/config.local` are copied back). On Fedora it also adds RPM Fusion, Brave, VS Code and Docker
+repos, installs those apps and Obsidian (Flathub), and puts you in the `docker` and `libvirt` groups.
+
+## Fresh Fedora install: restore checklist
+
+In order, on a fresh Fedora (minimal / Everything install is fine). Each step links its section.
+
+1. **Before wiping** (not in git): copy `~/.ssh/id_ed25519*`, `~/.gnupg`, the Obsidian vault,
+   `~/.config/dms/settings.json` (dux-shell settings) and any `local.zsh` / `config.local` to a
+   USB stick or cloud drive. Write down the secrets kept in the keyring (`WIN11_PASSWORD`, …).
+2. SSH key back in `~/.ssh` (`chmod 600 ~/.ssh/id_ed25519`), then
+   `sudo dnf install -y git && git clone git@github.com:johnhalemba/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh`.
+3. `chsh -s /bin/zsh`, log out and back in (also picks up the new groups).
+4. Not packaged on Fedora: starship, gowall, kubectl, flux, tenv, kubelogin, tflint, krew
+   (top of `packages-fedora.txt`).
+5. `rebuild-suckless` — dwm, st, dmenu, slock, the dwm session files, bar and GTK palettes.
+6. Login screen: [dux-greeter](#login-dux-greeter-linux) (`dms-greeter enable && dms-greeter sync`, `set-default graphical.target`, check the SELinux label).
+7. Boot: `~/dotfiles/grub/install.sh`, `~/dotfiles/plymouth/install.sh`.
+8. System files: [dock lid rules](#displays-dock-and-clamshell-linux), [Keychron udev rule](#keychron-linux) (command in the file),
+   [docker/daemon.json](#windows-11-vm-linux), then the [trimmed services](#services-trimmed-linux) commands.
+9. dux-shell settings: restore `settings.json` from step 1, or redo [Niri + dux-shell](#niri--dux-shell-linux).
+10. Secrets: `secret-set NAME` for each one; `git/config.local` and `zsh/local.zsh` from step 1.
+11. Windows VM if wanted: ISOs into `/var/lib/libvirt/images`, `win11-create`.
 
 ## Machine-local, not in the repo
 
 - `~/.config/zsh/local.zsh` — e.g. `OBSIDIAN_VAULT`, `KUBECONFIG`, `PROD_PATTERN` (see `local.zsh.example`)
 - `~/.config/git/config.local` — work email, signing key
-- secrets — macOS Keychain via `secret-set NAME` (never in files)
+- secrets — `secret-set NAME` (never in files): macOS Keychain, on Linux the Secret Service through
+  `secret-tool` (gnome-keyring, started from `.xinitrc`)
+
+## Suckless builds (Linux)
+
+```sh
+rebuild-suckless            # build + sudo make install dwm st dmenu slock with themes/current.h
+rebuild-suckless gruvbox    # switch theme (melange, kanagawa, gruvbox), rebuild everything
+```
+
+It also writes the palette for the Quickshell bar (`~/.config/quickshell/colors.js`) and GTK
+(`~/.config/gtk-3.0/colors.css`). `Super+Ctrl+Q` restarts dwm with the new build.
+
+Each tool keeps its patches as separate commits, so `git log -- suckless/dwm` shows them and
+`git revert <commit>` drops one. Change a setting in `config.h`, rebuild, commit. Following
+upstream (pulls only the new upstream commits into the subdirectory):
+
+```sh
+git fetch https://git.suckless.org/dwm master && git merge -X subtree=suckless/dwm FETCH_HEAD
+```
+
+## Boot: GRUB theme (Linux)
+
+`grub/melange/`: melange GRUB theme (JetBrains Mono, the wallpaper cropped to 16:9 and darkened,
+accent orange selection). `grub/install.sh` copies it to `/boot/grub2/themes/melange`, switches
+GRUB to `gfxterm` and regenerates `grub.cfg` (backup: `/etc/default/grub.before-melange`).
+Password for editing entries / the GRUB console: `sudo grub2-setpassword` (normal boots stay
+password-free).
+
+## Boot: Plymouth theme (Linux)
+
+`plymouth/melange/`: Fedora's spinner theme recoloured to melange, for the boot splash and the
+disk / TPM PIN prompt (`#292522` background, orange-bordered field and spinner, Fedora logo at the bottom). The prompt text
+stays in the system font (Noto Sans): in the initramfs Plymouth draws text only with that.
+`plymouth/install.sh` installs it and rebuilds the initramfs; undo with
+`sudo plymouth-set-default-theme -R text`.
+
+## Login: dux-greeter (Linux)
+
+[dux-greeter](https://github.com/duxlabs-dev/dux-shell) on greetd, themed like dux-shell (`dms-greeter sync`
+copies the melange theme and wallpaper). It offers Niri and dwm. It starts every session as
+Wayland, so dwm goes through `suckless/session/dwm-session` (`startx` + `~/.xinitrc`, log in
+`~/.local/state/dwm-session.log`) and `dwm.desktop`, both installed to `/usr/local` by `rebuild-suckless`.
+
+```sh
+sudo dnf install dux-greeter && rebuild-suckless
+dms-greeter enable && dms-greeter sync         # re-run sync after changing the dux-shell theme
+sudo systemctl set-default graphical.target    # greetd starts at boot
+```
+
+After every `dms-greeter enable` / `sync`, check `ls -Z /etc/greetd/config.toml` shows `xdm_etc_t`
+and `root root`. Once it came out as a user-owned temp file (`initrc_tmp_t`), SELinux blocked
+greetd and tty1 stayed black. Fix:
+`sudo chown root:root /etc/greetd/config.toml && sudo chmod 644 /etc/greetd/config.toml && sudo restorecon -v /etc/greetd/config.toml`.
+
+Back to the tty login: `dms-greeter uninstall && sudo systemctl set-default multi-user.target`.
+A text login stays on `Ctrl+Alt+F2` either way.
+
+## Displays: dock and clamshell (Linux)
+
+Docked, the LG ultrawide sits **above** the laptop panel, which is centred below it. Lid closed
+(clamshell) leaves only the LG; undocked, only the laptop. While docked, logind ignores the lid
+(`HandleLidSwitchDocked=ignore`, Fedora's default), so closing it doesn't suspend.
+
+- **logind**: `systemd/90-dell-dock-lid.rules` + `dock-lid-inhibit.service` hold a
+  `handle-lid-switch` lock only while the Dell WD25TB4 dock (USB `413c:b0a2`) is connected. logind
+  counts the laptop as docked only while the external display is *enabled*; at login the greeter's
+  compositor exits, the LG is briefly not driven, and with the lid closed it suspended right after
+  the password. Without the dock the lid suspends as usual, on battery or charger. Install:
+  `sudo install -m644 ~/dotfiles/systemd/90-dell-dock-lid.rules /etc/udev/rules.d/ && sudo install -m644 ~/dotfiles/systemd/dock-lid-inhibit.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo udevadm control --reload && sudo udevadm trigger --action=add --attr-match=idVendor=413c --attr-match=idProduct=b0a2`
+- **Niri**: `output` blocks in `niri/.config/niri/config.kdl` (the LG matched by make/model/serial,
+  since the dock's connector name can change). Niri turns the panel off with the lid by itself.
+- **dwm**: `display-setup` runs from `.xinitrc`; `display-watch` re-runs it on plug/unplug and lid
+  open/close. `display-setup left|right|above` moves the monitor (remembered), and
+  `DRY_RUN=1 display-setup` prints the `xrandr` command without running it.
+
+## Keychron (Linux)
+
+`udev/60-keychron-hid.rules`: lets the logged-in user open Keychron raw HID devices, so
+Keychron Launcher / VIA work in Brave over WebHID (install command in the file). File dialogs
+(Launcher's Export, any Save/Open) come from the GTK portal: `niri/.config/xdg-desktop-portal/`.
+The GNOME portal would hand them to Nautilus, which isn't installed.
+
+Keymap (`keychron/`): `v10-max-universal.json` is generated from my original export by
+`make-universal.py`, which documents every key. The Mac/Win switch selects layers 0+1 or 2+3;
+both now do the same jobs in the same places (Ctrl | Opt/Alt | Cmd/Super, Caps = Ctrl/Esc,
+right space = Right Option/AltGr for Polish, Fn layer with H/J/K/L arrows, macro column
+M1 screenshot, M2 lock, M3 launcher, M4 overview). Linux → switch on **Win**, macOS → **Mac**.
+Import in Keychron Launcher (keep `v10-max-original.json` to go back).
+
+## Windows 11 VM (Linux)
+
+`win11-create` (`vm` package) defines and starts the VM with one `virt-install` command (q35, UEFI Secure
+Boot, TPM 2.0, 16 GB, 6 vCPUs, 120 GB virtio disk in the no-CoW `/var/lib/libvirt/images`
+subvolume, virtio network/video, SPICE). `--dry-run` prints the XML. ISOs go in that folder as
+`Windows11.iso` and `virtio-win.iso`. In Setup: **Load driver** → virtio CD → `viostor\w11\amd64`
+(disk) and `NetKVM\w11\amd64` (network); afterwards run `virtio-win-guest-tools.exe`.
+Daily use: **`win11`** (or **Super+Alt+W** in Niri and dwm) starts the VM if it's off, waits for
+Remote Desktop and connects with FreeRDP (dynamic resolution, clipboard, sound, `~` as a drive).
+Password: `secret-set WIN11_PASSWORD` once, or type it in FreeRDP's dialog. User: `WIN11_USER`
+(default `jjhal`; a Microsoft account may need its e-mail). Remote Desktop must be on in Windows.
+Boot screens and updates: `virt-viewer -c qemu:///system --attach win11`.
+Remove: `virsh -c qemu:///system undefine win11 --nvram --tpm --remove-all-storage`.
+
+With Docker on the same machine, VMs get an address but no internet: Docker sets the
+`FORWARD` policy to `DROP`, which also drops libvirt's NAT traffic. `docker/daemon.json`
+(`"ip-forward-no-drop": true`, Docker ≥ 28) stops that; firewalld still filters forwarding:
+`sudo install -m644 ~/dotfiles/docker/daemon.json /etc/docker/ && sudo systemctl restart docker && sudo iptables -P FORWARD ACCEPT`.
+
+## Services trimmed (Linux)
+
+Off or on demand, to keep the base small (all reversible with the opposite `systemctl` command):
+
+- **Docker** starts on the first `docker` command (`docker.socket`), not at boot.
+- **ModemManager** off: no WWAN modem in this laptop.
+- **libvirtd** off: the modular daemons (`virtqemud`, `virtnetworkd`, …, with `virtproxyd` on the
+  old socket path) already do its job.
+- **sshd** off and `ssh` removed from firewalld's `public` zone: nobody logs in here over SSH.
+
+```sh
+sudo systemctl disable --now docker.service containerd.service && sudo systemctl enable --now docker.socket
+sudo systemctl disable --now ModemManager.service
+sudo systemctl disable --now libvirtd.service libvirtd.socket libvirtd-ro.socket libvirtd-admin.socket
+sudo systemctl disable --now sshd.service && sudo firewall-cmd --permanent --zone=public --remove-service=ssh && sudo firewall-cmd --reload
+```
+
+## Niri + dux-shell (Linux)
+
+A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps
+tty1. dux-shell (bar, launcher, notifications, lock screen) starts with it as the `dms` user service.
+
+- `config.kdl`: Polish layout, key repeat 300/40 like dwm, then dux-shell's `dms/*.kdl` includes.
+- `personal.kdl`, included last so its binds win: `Super+P` launcher, `Super+Shift+Return`
+  terminal, `Super+/` key list, `Super+Shift+E` pcmanfm, `Super+Shift+Q` log out, `Super+Shift+C` close window (dwm habits;
+  the colour picker moved to `Super+Alt+C`).
+  Everything else is dux-shell's stock set: `Super+Shift+/` shows it.
+
+dux-shell's settings are machine-local. On a new machine, point it at the melange theme, stop its
+Ghostty template (Ghostty has its own melange theme, and that file would land in this repo), and
+lock like dwm does (10 min idle, screen off 30 s after locking, lock before suspend):
+
+```sh
+f=~/.config/dms/settings.json; jq --arg t ~/.config/dms/themes/melange.json \
+  '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$t
+   | .matugenTemplateGhostty=false | .acLockTimeout=600 | .batteryLockTimeout=600
+   | .acPostLockMonitorTimeout=30 | .batteryPostLockMonitorTimeout=30 | .lockBeforeSuspend=true' \
+  "$f" > "$f.new" && mv "$f.new" "$f"
+```
 
 ## tmux
 

@@ -10,3 +10,18 @@ zsh/.config/zsh/local.zsh
 
 # git: machine-local identity / signing
 git/.config/git/config.local
+
+# suckless: build output (rebuild-suckless builds in place)
+suckless/*/*.o
+suckless/*/*/*.o
+suckless/dwm/dwm
+suckless/st/st
+suckless/dmenu/dmenu
+suckless/dmenu/stest
+suckless/slock/slock
+
+# dux-shell (dms) generated colours, if its Ghostty template is ever switched on again
+ghostty/.config/ghostty/themes/dankcolors
+
+# x11: palettes rebuild-suckless writes (quickshell bar, GTK)
+x11/.config/quickshell/colors.js

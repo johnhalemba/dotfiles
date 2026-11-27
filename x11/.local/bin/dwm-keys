@@ -1,0 +1,23 @@
+#!/bin/sh
+# dwm-keys: list the keybindings from dwm's config.h in dmenu (Super+/)
+sed -n '/^static const Key keys/,/^};/p' "$HOME/dotfiles/suckless/dwm/config.h" |
+awk '
+/TAGKEYS/ { next }
+/^[ \t]*\{/ {
+  sub(/^[ \t]*\{[ \t]*/, ""); sub(/[ \t]*\},?[ \t]*$/, "")
+  mod = $0; sub(/,.*/, "", mod)                       # modifiers
+  rest = $0; sub(/^[^,]*,[ \t]*/, "", rest)
+  key = rest; sub(/,.*/, "", key)                      # key
+  rest2 = rest; sub(/^[^,]*,[ \t]*/, "", rest2)
+  fn = rest2; sub(/,.*/, "", fn)                       # function
+  arg = rest2; sub(/^[^,]*,[ \t]*/, "", arg)           # argument
+  gsub(/MODKEY/, "Super", mod); gsub(/ShiftMask/, "Shift", mod); gsub(/ControlMask/, "Ctrl", mod)
+  gsub(/\|/, "+", mod); gsub(/[ \t]/, "", mod)
+  sub(/^(XF86XK_|XK_)/, "", key)
+  combo = (mod == "0") ? key : mod "+" key
+  if (fn == "spawn") { sub(/^SHCMD\("/, "", arg); sub(/"\)$/, "", arg); sub(/^\{\.v = /, "", arg); sub(/ \}$/, "", arg); what = arg }
+  else what = fn " " arg
+  printf "%-24s %s\n", combo, what
+}
+END { print "Super+[1-9]              view tag  (Shift: move window, Ctrl: add to view)" }' |
+dmenu -c -i -l 30 -p keys >/dev/null

@@ -1,0 +1,20 @@
+#!/bin/sh
+# dwm-bar-feed: one JSON line of dwm state per change, for the Quickshell bar
+# [{num, x, y, selected, tags, layout, title}, ...]  one entry per monitor
+state() {
+  dwm-msg get_monitors | jq -c '.[] | {num, x: .monitor_geometry.x, y: .monitor_geometry.y,
+      selected: .is_selected, tags: .tag_state, layout: .layout.symbol.current, win: (.clients.selected // 0)}' |
+  while read -r mon; do
+    win=$(echo "$mon" | jq -r .win)
+    title=""
+    [ "$win" != 0 ] && title=$(dwm-msg get_dwm_client "$win" | jq -r '.name // ""')
+    echo "$mon" | jq -c --arg t "$title" 'del(.win) + {title: $t}'
+  done | jq -sc .
+}
+state
+{
+  for e in tag_change_event layout_change_event client_focus_change_event focused_title_change_event monitor_focus_change_event; do
+    dwm-msg --ignore-reply subscribe "$e" &
+  done
+  wait
+} | jq --unbuffered -c . | while read -r _; do state; done

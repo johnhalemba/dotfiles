@@ -1,0 +1,71 @@
+# Plymouth theme: melange. Boot splash and the disk / TPM PIN prompt, matching GRUB, the greeter,
+# st/dwm and dux-shell. Built from Fedora's spinner theme (two-step plugin): same layout, its
+# images recoloured (bg #292522, field #34302c, accent #e49b5d, text #ece1d7, icons #c1a78e).
+# watermark.png (bottom, WatermarkVerticalAlignment): the official Fedora logo for dark backgrounds,
+# blue icon + white "f" and wordmark, put together from fedora-logos' start-here.svg and
+# fedora_darkbackground.svg (both ship the "f" see-through, which shows the background).
+# Install: ~/dotfiles/plymouth/install.sh
+[Plymouth Theme]
+Name=Melange
+Description=Fedora's spinner theme in melange colours.
+ModuleName=two-step
+
+[two-step]
+# In the initramfs (where the PIN prompt runs) the label-freetype plugin always draws with
+# /usr/share/fonts/Plymouth.ttf = the system default font (Noto Sans); only the size is used.
+# "Sans" resolves to that same file, so no extra font is copied into the initramfs.
+Font=Sans 12
+TitleFont=Sans 24
+ImageDir=/usr/share/plymouth/themes/melange
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.382
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.7
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.96
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x292522
+BackgroundEndColor=0x292522
+ProgressBarBackgroundColor=0x403a36
+ProgressBarForegroundColor=0xe49b5d
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading system...
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading firmware...
+SubTitle=Do not turn off your computer
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting system...
+SubTitle=Do not turn off your computer

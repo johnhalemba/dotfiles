@@ -1,0 +1,6 @@
+# /etc/udev/rules.d/90-dell-dock-lid.rules
+# Dell Pro TBT4 Dock WD25TB4 (USB 413c:b0a2): while it is connected, systemd runs
+# dock-lid-inhibit.service, which keeps logind from acting on the lid (clamshell mode).
+# Without the dock the lid suspends as usual (battery or charger).
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="413c", ATTR{idProduct}=="b0a2", \
+  TAG+="systemd", ENV{SYSTEMD_ALIAS}+="/sys/subsystem/usb/delldock", ENV{SYSTEMD_WANTS}+="dock-lid-inhibit.service"

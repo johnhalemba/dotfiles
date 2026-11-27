@@ -65,3 +65,62 @@ plymouth-plugin-label
 
 # ---------- Windows 11 VM (win11, win11-create) ----------
 freerdp
+qemu-kvm
+libvirt-daemon-kvm
+libvirt-daemon-config-network
+virt-install
+virt-manager
+virt-viewer
+swtpm
+edk2-ovmf
+
+# ---------- dwm session (.xinitrc, dwm keys, quickshell bar) ----------
+xorg-x11-server-Xorg
+xorg-x11-xinit
+xorg-x11-xauth
+xorg-x11-drv-libinput
+xrandr
+xrdb
+xset
+xsetroot
+setxkbmap
+xmessage
+picom
+udiskie
+lxpolkit
+feh
+maim
+brightnessctl
+pcmanfm
+gvfs
+papirus-icon-theme
+seahorse
+
+# ---------- Desktop apps / hardware ----------
+firefox
+mpv
+zathura
+zathura-pdf-poppler
+latexmk
+texlive-scheme-basic
+texlive-collection-langpolish
+htop
+rsync
+ifuse
+libimobiledevice-utils
+kf6-kimageformats
+google-noto-sans-fonts   # the Plymouth PIN prompt draws its text with it
+langpacks-pl
+NetworkManager-tui
+libva-utils
+fprintd
+fprintd-pam
+thermald
+snapper
+kmscon
+
+# Outside Fedora's repos, install.sh adds the repos and installs them:
+#   RPM Fusion: ffmpeg (swapped for ffmpeg-free), intel-media-driver
+#   brave-origin (Brave repo), code (VS Code repo),
+#   docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin (Docker repo)
+#   Flatpak (Flathub): md.obsidian.Obsidian

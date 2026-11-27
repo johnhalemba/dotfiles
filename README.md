@@ -14,7 +14,7 @@ from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 | `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
 | `k9s` | `~/.config/k9s/skins` | melange skin (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
 | `gowall` | `~/.config/gowall/config.yml` | `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
-| `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed}` | dwm session started with `startx` |
+| `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed,display-setup,display-watch}`, `~/.config/{quickshell,picom,udiskie}`, GTK 3 `gtk.css`/`settings.ini`, fontconfig Nerd Font fallback | dwm session started with `startx`, its Quickshell bar and desktop bits |
 | `niri` (Linux only) | `~/.config/niri/{config.kdl,personal.kdl}` | Niri, Wayland session next to dwm; `dms/` next to it is dux-shell's, generated |
 | `dms` (Linux only) | `~/.config/dms/themes/melange.json` | melange theme for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
 
@@ -52,7 +52,29 @@ git clone git@github.com:johnhalemba/dotfiles.git ~/dotfiles
 On macOS the script installs Homebrew + the Brewfile; on Fedora it runs `dnf install` with
 `packages-fedora.txt` and adds the `x11` package. Then it runs `stow` (`SKIP_PACKAGES=1` to only link). Existing files that would be
 replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zsh` and
-`git/config.local` are copied back).
+`git/config.local` are copied back). On Fedora it also adds RPM Fusion, Brave, VS Code and Docker
+repos, installs those apps and Obsidian (Flathub), and puts you in the `docker` and `libvirt` groups.
+
+## Fresh Fedora install: restore checklist
+
+In order, on a fresh Fedora (minimal / Everything install is fine). Each step links its section.
+
+1. **Before wiping** (not in git): copy `~/.ssh/id_ed25519*`, `~/.gnupg`, the Obsidian vault,
+   `~/.config/dms/settings.json` (dux-shell settings) and any `local.zsh` / `config.local` to a
+   USB stick or cloud drive. Write down the secrets kept in the keyring (`WIN11_PASSWORD`, …).
+2. SSH key back in `~/.ssh` (`chmod 600 ~/.ssh/id_ed25519`), then
+   `sudo dnf install -y git && git clone git@github.com:johnhalemba/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh`.
+3. `chsh -s /bin/zsh`, log out and back in (also picks up the new groups).
+4. Not packaged on Fedora: starship, gowall, kubectl, flux, tenv, kubelogin, tflint, krew
+   (top of `packages-fedora.txt`).
+5. `rebuild-suckless` — dwm, st, dmenu, slock, the dwm session files, bar and GTK palettes.
+6. Login screen: [dux-greeter](#login-dux-greeter-linux) (`dms-greeter enable && dms-greeter sync`, `set-default graphical.target`, check the SELinux label).
+7. Boot: `~/dotfiles/grub/install.sh`, `~/dotfiles/plymouth/install.sh`.
+8. System files: [dock lid rules](#displays-dock-and-clamshell-linux), [Keychron udev rule](#keychron-linux) (command in the file),
+   [docker/daemon.json](#windows-11-vm-linux), then the [trimmed services](#services-trimmed-linux) commands.
+9. dux-shell settings: restore `settings.json` from step 1, or redo [Niri + dux-shell](#niri--dux-shell-linux).
+10. Secrets: `secret-set NAME` for each one; `git/config.local` and `zsh/local.zsh` from step 1.
+11. Windows VM if wanted: ISOs into `/var/lib/libvirt/images`, `win11-create`.
 
 ## Machine-local, not in the repo
 

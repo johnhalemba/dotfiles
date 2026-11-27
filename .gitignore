@@ -22,3 +22,6 @@ suckless/slock/slock
 
 # dux-shell (dms) generated colours, if its Ghostty template is ever switched on again
 ghostty/.config/ghostty/themes/dankcolors
+
+# x11: palettes rebuild-suckless writes (quickshell bar, GTK)
+x11/.config/quickshell/colors.js

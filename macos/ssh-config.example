@@ -3,11 +3,15 @@
 #   mkdir -p ~/.ssh && chmod 700 ~/.ssh
 #   cp ~/dotfiles/macos/ssh-config.example ~/.ssh/config && chmod 600 ~/.ssh/config
 #
-# Generate keys (one per Mac / identity):
-#   ssh-keygen -t ed25519 -C "jan.halemba@gmail.com" -f ~/.ssh/id_ed25519_personal
+# Company Mac (on-disk key + macOS Keychain — keep personal Bitwarden off work Mac):
 #   ssh-keygen -t ed25519 -C "jan.halemba@company.com" -f ~/.ssh/id_ed25519_work
-# Store passphrase in macOS Keychain once:
-#   ssh-add --apple-use-keychain ~/.ssh/id_ed25519_personal
+#   ssh-add --apple-use-keychain ~/.ssh/id_ed25519_work
+#
+# Personal Mac (Bitwarden SSH Agent — private key stays in Bitwarden, off disk):
+#   1. Enable Bitwarden SSH Agent (auto-detected via ~/.config/zsh/local.zsh).
+#   2. Keep only the public key on disk (~/.ssh/id_ed25519.pub) and point IdentityFile
+#      at the .pub file below — with IdentitiesOnly yes, OpenSSH uses the .pub file
+#      to tell Bitwarden which key to sign with.
 
 Host *
   AddKeysToAgent yes
@@ -17,10 +21,11 @@ Host *
   ServerAliveCountMax 3
 
 # Default GitHub (personal)
+# On personal Mac with Bitwarden SSH Agent, point IdentityFile to ~/.ssh/id_ed25519.pub
 Host github.com
   HostName github.com
   User git
-  IdentityFile ~/.ssh/id_ed25519_personal
+  IdentityFile ~/.ssh/id_ed25519.pub
 
 # Work GitHub (clone as: git@github.com-work:org/repo.git)
 Host github.com-work
@@ -33,4 +38,3 @@ Host ssh.dev.azure.com
   HostName ssh.dev.azure.com
   User git
   IdentityFile ~/.ssh/id_ed25519_work
-  IdentitiesOnly yes

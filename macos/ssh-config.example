@@ -1,0 +1,36 @@
+# ~/.ssh/config — template for macOS personal & company Macs
+# Install (never symlink ~/.ssh/config directly; OpenSSH requires strict permissions):
+#   mkdir -p ~/.ssh && chmod 700 ~/.ssh
+#   cp ~/dotfiles/macos/ssh-config.example ~/.ssh/config && chmod 600 ~/.ssh/config
+#
+# Generate keys (one per Mac / identity):
+#   ssh-keygen -t ed25519 -C "jan.halemba@gmail.com" -f ~/.ssh/id_ed25519_personal
+#   ssh-keygen -t ed25519 -C "jan.halemba@company.com" -f ~/.ssh/id_ed25519_work
+# Store passphrase in macOS Keychain once:
+#   ssh-add --apple-use-keychain ~/.ssh/id_ed25519_personal
+
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentitiesOnly yes
+  ServerAliveInterval 60
+  ServerAliveCountMax 3
+
+# Default GitHub (personal)
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_personal
+
+# Work GitHub (clone as: git@github.com-work:org/repo.git)
+Host github.com-work
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_work
+
+# Azure DevOps (if used at work)
+Host ssh.dev.azure.com
+  HostName ssh.dev.azure.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_work
+  IdentitiesOnly yes

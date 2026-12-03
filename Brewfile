@@ -1,13 +1,15 @@
-# brew bundle --file=~/dotfiles/Brewfile   (install.sh runs this)
+# Core macOS packages installed on EVERY Mac (personal and company).
+# Layered profiles:
+#   Brewfile           (this file) core CLI, terminal, font, minimal shared GUI apps
+#   Brewfile.work      DevOps / company Mac (Kubernetes, Flux, Helm, Azure, Terraform)
+#   Brewfile.personal  personal Mac extras (Rust, gowall, Claude Code)
 #
-# Third-party taps need `brew trust`. `trusted: true` on a brew/cask line trusts
-# only that one formula/cask (not the whole tap) before installing it.
+# Run via:
+#   ~/dotfiles/install.sh --profile work      # company Mac (Brewfile + Brewfile.work)
+#   ~/dotfiles/install.sh --profile personal  # personal Mac (Brewfile + Brewfile.personal)
+#   ~/dotfiles/install.sh --profile both      # everything (default)
 
-tap "fluxcd/tap"
-tap "azure/kubelogin"
-tap "terraform-linters/tap"
-
-# ---------- Shell ----------
+# ---------- Shell & CLI ----------
 brew "neovim"
 brew "eza"
 brew "bat"
@@ -24,34 +26,18 @@ brew "git-delta"   # nicer git diff
 brew "gh"          # GitHub CLI
 brew "stow"        # symlinks this repo into $HOME
 brew "tmux"        # config: ~/.config/tmux, sessions via tmux-sessionizer
-brew "gowall"      # recolor wallpapers to melange (~/.config/gowall)
-
-# ---------- Languages ----------
-brew "rustup"      # keg-only, PATH set in .zprofile
 
 # ---------- Neovim (LSP servers via Mason need node; treesitter needs the CLI) ----------
 brew "node"
 brew "tree-sitter-cli"
-cask "claude-code"   # `claude` CLI, used by claudecode.nvim
 
-# ---------- Kubernetes ----------
-brew "kubernetes-cli"   # kubectl (+ zsh completion)
-brew "kubectx"          # kubectx / kubens
-brew "helm"
-brew "k9s"
-brew "stern"            # multi-pod logs
-brew "kustomize"
-brew "krew"           # kubectl plugins, see krew-plugins + krew-sync
-brew "fluxcd/tap/flux", trusted: true
-
-# ---------- Azure ----------
-cask "azure-cli"  # moved from formula to cask
-brew "azure/kubelogin/kubelogin", trusted: true  # Entra ID login for AKS
-
-# ---------- Terraform ----------
-brew "tenv"  # provides `terraform`; version per repo from .terraform-version
-cask "terraform-linters/tap/tflint", trusted: true  # cask from the official tap
-
-# ---------- Terminal + font ----------
-cask "ghostty"   # config: ~/.config/ghostty
+# ---------- Terminal & font ----------
+cask "ghostty"                         # config: ~/.config/ghostty
 cask "font-jetbrains-mono-nerd-font"
+
+# ---------- Minimal shared GUI stack ----------
+cask "raycast"        # launcher, clipboard history, snippets, keyboard window tiling
+cask "bitwarden"      # cross-platform passwords & passkeys
+cask "obsidian"       # notes (point OBSIDIAN_VAULT in ~/.config/zsh/local.zsh per Mac)
+cask "betterdisplay"  # HiDPI scaling & DDC brightness for external monitors
+cask "shottr"         # screenshots, annotations & OCR (Ctrl+Opt+Cmd+O)

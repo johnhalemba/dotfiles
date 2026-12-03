@@ -29,9 +29,17 @@
 [branch]
 	sort = -committerdate   # `git branch`: most recent first
 
-# Machine-specific overrides (work email, signing key, ...), not in the repo:
-#   ~/.config/git/config.local
-#   [user]
-#   	email = jan.halemba@company.com
+# Machine-specific overrides (company email, signing key, ...), not in the repo:
+#   ~/.config/git/config.local    (see config.local.example)
 [include]
 	path = config.local
+
+# Directory-scoped overrides (silently ignored when the target file doesn't exist):
+#   Personal Mac with work repos under ~/work/       -> ~/.config/git/config.work
+#   Company Mac editing ~/dotfiles/ or ~/personal/   -> ~/.config/git/config.personal
+[includeIf "gitdir:~/work/"]
+	path = config.work
+[includeIf "gitdir:~/personal/"]
+	path = config.personal
+[includeIf "gitdir:~/dotfiles/"]
+	path = config.personal

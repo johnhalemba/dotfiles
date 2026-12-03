@@ -8,8 +8,10 @@ zsh/.config/zsh/plugins/
 .zcompdump*
 zsh/.config/zsh/local.zsh
 
-# git: machine-local identity / signing
+# git: machine-local and work/personal identity overrides
 git/.config/git/config.local
+git/.config/git/config.work
+git/.config/git/config.personal
 
 # suckless: build output (rebuild-suckless builds in place)
 suckless/*/*.o

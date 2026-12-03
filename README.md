@@ -40,20 +40,67 @@ Wallpaper: [`wallpapers/melange-night-mountain.jpg`](wallpapers/melange-night-mo
 osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/melange-night-mountain.jpg\""
 ```
 
-`Brewfile` lists every CLI tool, cask and font the configs expect.
+`Brewfile` (core), `Brewfile.work` (Kubernetes/Flux/Azure/Terraform) and `Brewfile.personal` (Rust/gowall/Claude Code) list every CLI tool, minimal GUI cask and font the configs expect.
 
 ## Install
 
 ```sh
 git clone git@github.com:johnhalemba/dotfiles.git ~/dotfiles
-~/dotfiles/install.sh
+~/dotfiles/install.sh --profile personal   # personal Mac (Brewfile + Brewfile.personal)
+~/dotfiles/install.sh --profile work       # company Mac  (Brewfile + Brewfile.work)
+~/dotfiles/install.sh                      # both profiles (default) or Fedora
 ```
 
-On macOS the script installs Homebrew + the Brewfile; on Fedora it runs `dnf install` with
-`packages-fedora.txt` and adds the `x11` package. Then it runs `stow` (`SKIP_PACKAGES=1` to only link). Existing files that would be
+On macOS the script installs Homebrew, runs `brew bundle` for the chosen `--profile` (`base`, `work`,
+`personal`, or `both`), links configs with `stow`, and applies `macos/defaults.sh` (`--skip-packages`
+and `--skip-defaults` skip either step). On Fedora it runs `dnf install` with
+`packages-fedora.txt` and adds the `x11` package. Existing files that would be
 replaced are moved to `~/.dotfiles-backup/<timestamp>/` (machine-local `local.zsh` and
-`git/config.local` are copied back). On Fedora it also adds RPM Fusion, Brave, VS Code and Docker
+`git/config.{local,work,personal}` are copied back). On Fedora it also adds RPM Fusion, Brave, VS Code and Docker
 repos, installs those apps and Obsidian (Flathub), and puts you in the `docker` and `libvirt` groups.
+
+## macOS: personal and company setup
+
+Both Macs share the same minimal core (`Brewfile`: CLI tools, Ghostty, JetBrainsMono Nerd Font,
+Raycast, Bitwarden, Obsidian, BetterDisplay, Shottr) and `macos/defaults.sh` (fast key repeat matching
+Linux, no press-and-hold for Neovim, `Ctrl+Space` freed for tmux, minimal auto-hide Dock, Finder
+hidden files/path bar/list view, `Ctrl+Cmd+drag` window move, screenshots in `~/Pictures/Screenshots`,
+melange wallpaper, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`).
+
+- **Company Mac bootstrap**:
+  1. `~/dotfiles/install.sh --profile work` (add `SKIP_SUDO=1` if Touch ID `sudo` isn't allowed).
+  2. Copy `~/.config/git/config.local.example` → `~/.config/git/config.local` with your work email.
+     If you also push to `~/dotfiles` from the company Mac, copy `config.personal.example` →
+     `config.personal` so `~/dotfiles` and `~/personal/` keep your personal email.
+  3. Set up SSH keys using `macos/ssh-config.example` → `~/.ssh/config` (`chmod 600 ~/.ssh/config`).
+  4. Point `OBSIDIAN_VAULT` in `~/.config/zsh/local.zsh` to a local work vault (if used).
+  5. Open Raycast → **Import Settings & Data** → select `macos/raycast.rayconfig` (password-encrypted
+     export; swap `;mail` / work app bindings afterwards if needed) and turn off Spotlight's
+     `Cmd+Space` shortcut in System Settings.
+
+### Raycast shortcuts (`Thumb` = `Ctrl+Opt+Cmd`)
+
+Your Keychron V10 Max thumb key immediately right of the left spacebar sends `Ctrl+Opt+Cmd`
+(`keychron/v10-max-universal.json`). On the built-in MacBook keyboard, press the three adjacent
+bottom-left keys (`Ctrl+Opt+Cmd`). `Thumb+O` stays reserved for **Shottr OCR**.
+
+| Keys | Action |
+|---|---|
+| `Cmd+Space` / `Cmd+Shift+V` | Raycast launcher / Clipboard History |
+| `Thumb+H` / `L` / `K` / `J` | Left / Right / Top / Bottom Half |
+| `Thumb+U` / `I` / `N` / `M` | Top-Left / Top-Right / Bottom-Left / Bottom-Right Quarter |
+| `Thumb+1` / `2` / `3` | First / Center / Last Third (ultrawide) |
+| `Thumb+4` / `5` | First Two Thirds / Last Two Thirds (ultrawide) |
+| `Thumb+Return` / `C` / `Backspace` | Maximize (or Almost Maximize) / Center / Restore |
+| `Thumb+←` / `→` | Previous / Next Display |
+| `Thumb+=` / `-` | Make Larger / Make Smaller |
+| `Thumb+T` / `B` / `V` | Ghostty / Browser / Obsidian (Vault) |
+| `Thumb+S` / `E` / `F` | Teams (or Discord) / Outlook (or Mail) / Finder |
+| `Thumb+D` / `.` | Toggle Dark–Light Appearance (melange) / Raycast Notes |
+| `Thumb+O` | Shottr OCR (not bound in Raycast) |
+
+To update the saved export after changing Raycast settings: **Export Settings & Data** (encrypted)
+and replace `macos/raycast.rayconfig`.
 
 ## Fresh Fedora install: restore checklist
 
@@ -79,7 +126,9 @@ In order, on a fresh Fedora (minimal / Everything install is fine). Each step li
 ## Machine-local, not in the repo
 
 - `~/.config/zsh/local.zsh` — e.g. `OBSIDIAN_VAULT`, `KUBECONFIG`, `PROD_PATTERN` (see `local.zsh.example`)
-- `~/.config/git/config.local` — work email, signing key
+- `~/.config/git/config.local` — machine-wide override (company email, signing key; see `config.local.example`)
+- `~/.config/git/config.work` / `config.personal` — directory-scoped overrides for `~/work/` and `~/personal/` + `~/dotfiles/`
+- `~/.ssh/config` — per-Mac SSH config with Keychain support (see `macos/ssh-config.example`)
 - secrets — `secret-set NAME` (never in files): macOS Keychain, on Linux the Secret Service through
   `secret-tool` (gnome-keyring, started from `.xinitrc`)
 
@@ -252,9 +301,10 @@ switches the cluster in another.
 
 ```sh
 cd ~/dotfiles && git pull && stow --restow zsh direnv nvim ghostty git tmux k9s gowall  # new files
-brew bundle --file=~/dotfiles/Brewfile                                   # new tools
-brew bundle cleanup --file=~/dotfiles/Brewfile                           # what's installed but not listed
-zplugin-update                                                           # zsh plugins
+cat ~/dotfiles/Brewfile ~/dotfiles/Brewfile.work | brew bundle --file=-                 # update (pick profile)
+cat ~/dotfiles/Brewfile ~/dotfiles/Brewfile.work | brew bundle cleanup --file=-         # list unlisted packages
+~/dotfiles/macos/defaults.sh                                                            # re-apply macOS defaults
+zplugin-update                                                                          # zsh plugins
 ```
 
 Neovim plugins: `:lua vim.pack.update()` — the lockfile `nvim-pack-lock.json` is committed.

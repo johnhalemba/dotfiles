@@ -1,0 +1,6 @@
+# Personal Mac extras (layered on top of Brewfile via: install.sh --profile personal).
+
+# ---------- Languages & tools ----------
+brew "rustup"        # keg-only, PATH set in .zprofile
+brew "gowall"        # recolor wallpapers to melange (~/.config/gowall)
+cask "claude-code"   # `claude` CLI, used by claudecode.nvim

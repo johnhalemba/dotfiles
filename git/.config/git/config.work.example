@@ -1,0 +1,17 @@
+# ~/.config/git/config.work — applied automatically to repos under ~/work/ (ignored by git)
+# Copy when keeping work repos alongside personal ones:
+#   cp ~/.config/git/config.work.example ~/.config/git/config.work
+
+[user]
+	email = jan.halemba@company.com
+	# signingkey = ~/.ssh/id_ed25519_work.pub
+
+# Use a dedicated work SSH key for all repos under ~/work/
+# [core]
+# 	sshCommand = ssh -i ~/.ssh/id_ed25519_work -o IdentitiesOnly=yes
+
+# Optional: sign commits with your SSH key
+# [gpg]
+# 	format = ssh
+# [commit]
+# 	gpgsign = true

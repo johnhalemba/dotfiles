@@ -1,0 +1,15 @@
+# ~/.config/git/config.local — machine-wide override (ignored by git)
+# Copy on a company Mac:
+#   cp ~/.config/git/config.local.example ~/.config/git/config.local
+#
+# Pair with ~/.config/git/config.personal if you also commit to ~/dotfiles from the company Mac.
+
+[user]
+	email = jan.halemba@company.com
+	# signingkey = ~/.ssh/id_ed25519_work.pub
+
+# Optional: sign commits with your SSH key (no GPG needed)
+# [gpg]
+# 	format = ssh
+# [commit]
+# 	gpgsign = true

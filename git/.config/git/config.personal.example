@@ -1,0 +1,11 @@
+# ~/.config/git/config.personal — applied automatically to ~/personal/ and ~/dotfiles/ (ignored by git)
+# Useful on a company Mac where config.local sets your work email, so edits to
+# ~/dotfiles still commit with your personal identity:
+#   cp ~/.config/git/config.personal.example ~/.config/git/config.personal
+
+[user]
+	email = jan.halemba@gmail.com
+	# signingkey = ~/.ssh/id_ed25519_personal.pub
+
+# [core]
+# 	sshCommand = ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes

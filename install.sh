@@ -1,11 +1,41 @@
 #!/usr/bin/env bash
 # Bootstrap a machine, then symlink every package into $HOME with stow.
-#   macOS:  Homebrew + Brewfile
+#   macOS:  Homebrew + layered Brewfiles + macos/defaults.sh
 #   Fedora: dnf + packages-fedora.txt, plus the x11 package (dwm session, rebuild-suckless)
-# SKIP_PACKAGES=1 ./install.sh only links. Safe to re-run.
-# Anything already in the way is moved to ~/.dotfiles-backup/<timestamp>/.
+#
+# Usage:
+#   ./install.sh [--profile base|work|personal|both] [--skip-packages] [--skip-defaults]
+#
+# Env flags (also supported): PROFILE, SKIP_PACKAGES=1, SKIP_DEFAULTS=1, SKIP_SUDO=1.
+# Safe to re-run. Anything already in the way is moved to ~/.dotfiles-backup/<timestamp>/.
 set -euo pipefail
 shopt -s nullglob dotglob
+
+PROFILE="${PROFILE:-both}"
+while (( $# )); do
+  case "$1" in
+    --profile)
+      [[ $# -ge 2 ]] || { echo "error: --profile requires a value (base|work|personal|both)" >&2; exit 1; }
+      PROFILE="$2"; shift 2 ;;
+    --profile=*)
+      PROFILE="${1#*=}"; shift ;;
+    --skip-packages)
+      SKIP_PACKAGES=1; shift ;;
+    --skip-defaults)
+      SKIP_DEFAULTS=1; shift ;;
+    -h|--help)
+      sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0 ;;
+    *)
+      echo "error: unknown option: $1 (try --help)" >&2
+      exit 1 ;;
+  esac
+done
+
+case "$PROFILE" in
+  base|work|personal|both) ;;
+  *) echo "error: invalid profile '$PROFILE' (expected: base, work, personal, both)" >&2; exit 1 ;;
+esac
 
 DOTFILES="$(cd "$(dirname "$0")" && pwd)"
 PACKAGES=(zsh direnv nvim ghostty git tmux k9s gowall)
@@ -19,8 +49,18 @@ if [[ $(uname) == Darwin ]]; then
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     fi
     eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
-    echo "==> brew bundle"
-    brew bundle --file="$DOTFILES/Brewfile"
+
+    BREWFILES=("$DOTFILES/Brewfile")
+    case "$PROFILE" in
+      work)     BREWFILES+=("$DOTFILES/Brewfile.work") ;;
+      personal) BREWFILES+=("$DOTFILES/Brewfile.personal") ;;
+      both)     BREWFILES+=("$DOTFILES/Brewfile.work" "$DOTFILES/Brewfile.personal") ;;
+    esac
+
+    for bf in "${BREWFILES[@]}"; do
+      echo "==> brew bundle ($(basename "$bf"))"
+      brew bundle --file="$bf"
+    done
   fi
 else
   PACKAGES+=(x11 dms niri vm)  # dwm session, dux-shell theme, niri config, win11 VM commands
@@ -95,7 +135,7 @@ echo "==> stow ${PACKAGES[*]}"
 stow --dir="$DOTFILES" --target="$HOME" --restow "${PACKAGES[@]}"
 
 # Keep machine-local files that were backed up
-for f in .config/zsh/local.zsh .config/git/config.local; do
+for f in .config/zsh/local.zsh .config/git/config.local .config/git/config.work .config/git/config.personal; do
   if [[ -e $BACKUP/$f && ! -e $HOME/$f ]]; then
     cp "$BACKUP/$f" "$HOME/$f"
     echo "    restored ~/$f"
@@ -104,11 +144,18 @@ done
 
 mkdir -p "$HOME/.local/state/zsh" "$HOME/.cache/zsh"
 
+# ---------- macOS system defaults ----------
+if [[ $(uname) == Darwin && -z ${SKIP_DEFAULTS:-} && -x "$DOTFILES/macos/defaults.sh" ]]; then
+  "$DOTFILES/macos/defaults.sh"
+fi
+
 echo
 echo "==> Done. Open a new terminal window."
 echo "    zsh plugins clone on first start; nvim installs plugins, parsers and LSPs on first start."
 echo "    Optional: krew-sync, tenv tf install latest && tenv tf use latest"
-if [[ $(uname) != Darwin ]]; then
+if [[ $(uname) == Darwin ]]; then
+  echo "    macOS profile: $PROFILE   (identity: ~/.config/git/config.local, ~/.ssh/config from macos/ssh-config.example)"
+else
   echo "    suckless: rebuild-suckless   (builds ~/dotfiles/suckless with themes/current.h, installs with sudo)"
 fi
 if [[ -d $BACKUP ]]; then echo "    Old files: $BACKUP"; fi

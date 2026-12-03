@@ -4,3 +4,6 @@
 brew "rustup"        # keg-only, PATH set in .zprofile
 brew "gowall"        # recolor wallpapers to melange (~/.config/gowall)
 cask "claude-code"   # `claude` CLI, used by claudecode.nvim
+
+# ---------- Personal GUI apps (kept off company Mac) ----------
+cask "bitwarden"     # personal passwords, passkeys & SSH Agent (see zsh/local.zsh.example)

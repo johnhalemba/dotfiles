@@ -62,10 +62,12 @@ repos, installs those apps and Obsidian (Flathub), and puts you in the `docker` 
 ## macOS: personal and company setup
 
 Both Macs share the same minimal core (`Brewfile`: CLI tools, Ghostty, JetBrainsMono Nerd Font,
-Raycast, Bitwarden, Obsidian, BetterDisplay, Shottr) and `macos/defaults.sh` (fast key repeat matching
+Raycast, Obsidian, BetterDisplay, Shottr) and `macos/defaults.sh` (fast key repeat matching
 Linux, no press-and-hold for Neovim, `Ctrl+Space` freed for tmux, minimal auto-hide Dock, Finder
 hidden files/path bar/list view, `Ctrl+Cmd+drag` window move, screenshots in `~/Pictures/Screenshots`,
-melange wallpaper, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`).
+melange wallpaper, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`). Bitwarden stays in
+`Brewfile.personal` (with its SSH Agent enabled via `local.zsh`) so personal credentials never touch
+the company Mac.
 
 - **Company Mac bootstrap**:
   1. `~/dotfiles/install.sh --profile work` (add `SKIP_SUDO=1` if Touch ID `sudo` isn't allowed).

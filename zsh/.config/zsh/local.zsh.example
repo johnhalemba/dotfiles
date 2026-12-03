@@ -22,3 +22,12 @@
 # Turn off production confirmations / per-window kubeconfig
 # KUBE_GUARD=0
 # TF_GUARD=0
+
+# Bitwarden SSH Agent (personal Mac / Linux — keep off company Mac so personal keys stay isolated):
+# Enable Settings -> Enable SSH Agent in Bitwarden Desktop first.
+# for _bw_sock in \
+#   "$HOME/.bitwarden-ssh-agent.sock" \
+#   "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"; do
+#   [[ -S $_bw_sock ]] && { export SSH_AUTH_SOCK="$_bw_sock"; break }
+# done
+# unset _bw_sock

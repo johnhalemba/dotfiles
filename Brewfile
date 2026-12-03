@@ -37,7 +37,6 @@ cask "font-jetbrains-mono-nerd-font"
 
 # ---------- Minimal shared GUI stack ----------
 cask "raycast"        # launcher, clipboard history, snippets, keyboard window tiling
-cask "bitwarden"      # cross-platform passwords & passkeys
 cask "obsidian"       # notes (point OBSIDIAN_VAULT in ~/.config/zsh/local.zsh per Mac)
 cask "betterdisplay"  # HiDPI scaling & DDC brightness for external monitors
 cask "shottr"         # screenshots, annotations & OCR (Ctrl+Opt+Cmd+O)

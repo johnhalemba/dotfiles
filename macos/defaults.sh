@@ -52,6 +52,20 @@ defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true
 # Keep Spaces in fixed order (do not auto-rearrange by most recent use) and speed up Mission Control
 defaults write com.apple.dock mru-spaces -bool false
 defaults write com.apple.dock expose-animation-duration -float 0.1
+# Group windows by application in Mission Control
+defaults write com.apple.dock expose-group-apps -bool true
+# Clicking the wallpaper reveals the desktop only in Stage Manager (not in normal mode)
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+# No gaps around tiled windows (Sequoia+ window tiling)
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+# Snappier window/UI animations
+defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
+defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
+defaults write com.apple.finder DisableAllAnimations -bool true
+# Expand scroll bars only while scrolling; jump to the clicked spot on the scroll bar
+defaults write NSGlobalDomain AppleShowScrollBars -string "WhenScrolling"
+defaults write NSGlobalDomain AppleScrollerPagingBehavior -bool true
 
 # ---------- Dock (minimal, instant auto-hide) ----------
 defaults write com.apple.dock autohide -bool true
@@ -61,6 +75,16 @@ defaults write com.apple.dock show-recents -bool false
 defaults write com.apple.dock minimize-to-application -bool true
 defaults write com.apple.dock launchanim -bool false
 defaults write com.apple.dock tilesize -int 48
+# Magnification on hover (icons grow from 48 to 64)
+defaults write com.apple.dock magnification -bool true
+defaults write com.apple.dock largesize -int 64
+# Minimize with the faster "scale" effect instead of genie
+defaults write com.apple.dock mineffect -string "scale"
+# Show indicator dots for open apps; dim icons of hidden apps
+defaults write com.apple.dock show-process-indicators -bool true
+defaults write com.apple.dock showhidden -bool true
+# Scroll up on a Dock icon to show all its windows
+defaults write com.apple.dock scroll-to-open -bool true
 
 # ---------- Finder ----------
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
@@ -71,6 +95,32 @@ defaults write com.apple.finder _FXSortFoldersFirst -bool true
 defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
+# Window chrome: sidebar, toolbar and tab bar always visible; full POSIX path in the title
+defaults write com.apple.finder ShowSidebar -bool true
+defaults write com.apple.finder ShowTabView -bool true
+defaults write com.apple.finder _FXShowPosixPathInTitle -bool true
+# Folders first on the Desktop too
+defaults write com.apple.finder _FXSortFoldersFirstOnDesktop -bool true
+# New Finder windows open in $HOME instead of Recents
+defaults write com.apple.finder NewWindowTarget -string "PfHm"
+defaults write com.apple.finder NewWindowTargetPath -string "file://$HOME/"
+# Clean desktop: no drive / server icons (they stay in the sidebar)
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowMountedServersOnDesktop -bool false
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool false
+# Empty Trash without confirmation; auto-remove items older than 30 days
+defaults write com.apple.finder WarnOnEmptyTrash -bool false
+defaults write com.apple.finder FXRemoveOldTrashItems -bool true
+# Cmd+Q quits Finder (hides desktop icons, Finder relaunches on demand)
+defaults write com.apple.finder QuitMenuItem -bool true
+# Spring-loaded folders open faster when dragging onto them
+defaults write NSGlobalDomain com.apple.springing.enabled -bool true
+defaults write NSGlobalDomain com.apple.springing.delay -float 0.3
+# Expand General / Open with / Sharing panes in Get Info
+defaults write com.apple.finder FXInfoPanesExpanded -dict General -bool true OpenWith -bool true Privileges -bool true
+# Show ~/Library
+chflags nohidden "$HOME/Library" 2>/dev/null || true
 
 # Do not clutter network shares or USB drives with .DS_Store files
 defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
@@ -88,6 +138,32 @@ mkdir -p "$HOME/Pictures/Screenshots"
 defaults write com.apple.screencapture location -string "$HOME/Pictures/Screenshots"
 defaults write com.apple.screencapture type -string "png"
 defaults write com.apple.screencapture disable-shadow -bool true
+
+# ---------- Menu bar ----------
+# Battery percentage; 24h clock with date and day of week
+defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
+defaults write com.apple.menuextra.clock Show24Hour -bool true
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool true
+defaults write com.apple.menuextra.clock ShowDate -int 1
+
+# ---------- Apps ----------
+# TextEdit: plain text by default, UTF-8
+defaults write com.apple.TextEdit RichText -int 0
+defaults write com.apple.TextEdit PlainTextEncoding -int 4
+defaults write com.apple.TextEdit PlainTextEncodingForWrite -int 4
+# Activity Monitor: show all processes, sort by CPU, CPU graph in Dock icon
+defaults write com.apple.ActivityMonitor ShowCategory -int 0
+defaults write com.apple.ActivityMonitor SortColumn -string "CPUUsage"
+defaults write com.apple.ActivityMonitor SortDirection -int 0
+defaults write com.apple.ActivityMonitor IconType -int 5
+# Don't open Photos when an iPhone/camera is plugged in
+defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
+# Don't offer new disks for Time Machine backups
+defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
+# Disk Utility: show all devices and partitions
+defaults write com.apple.DiskUtility SidebarShowAllDevices -bool true
+# Quick Look: allow selecting text
+defaults write com.apple.finder QLEnableTextSelection -bool true
 
 # ---------- Wallpaper ----------
 WALLPAPER="$DOTFILES/wallpapers/melange-night-mountain.jpg"
@@ -118,7 +194,7 @@ fi
 
 # ---------- Apply ----------
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
-killall Dock Finder SystemUIServer cfprefsd 2>/dev/null || true
+killall Dock Finder SystemUIServer ControlCenter cfprefsd 2>/dev/null || true
 
 echo "==> macOS defaults applied."
 echo "    Note: key repeat / Ctrl+Space changes may require reopening apps or logging out once."

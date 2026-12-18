@@ -22,9 +22,9 @@ export MANROFFOPT="-c"
 
 # ---------- Colors ----------
 # Tools draw with the terminal's 16 colors, so they follow the Ghostty theme
-# (melange dark/light) instead of shipping their own palette.
+# (dusk dark/light) instead of shipping their own palette.
 export BAT_THEME="ansi"     # bat, cat alias, man pages, fzf previews
-export K9S_SKIN="melange"   # ~/.config/k9s/skins/melange.yaml
+export K9S_SKIN="palette"   # ~/.config/k9s/skins/palette.yaml
 
 # ---------- Starship ----------
 export STARSHIP_CONFIG="$ZDOTDIR/starship.toml"

@@ -1,0 +1,9 @@
+# ~/.config/noctalia/theme.toml: Noctalia (the shell for the Umbriel trial session) in dusk.
+# Noctalia loads every *.toml in this folder; its own GUI changes go to
+# ~/.local/state/noctalia/settings.toml (machine-local) and override these.
+# palettes/Dusk.json is generated from dms/.../themes/dusk.json (UI roles) and
+# ghostty/.../themes/dusk-{dark,light} (terminal colours). Back to melange: custom_palette = "Dusk".
+[theme]
+source = "custom"
+custom_palette = "Dusk"
+mode = "dark"

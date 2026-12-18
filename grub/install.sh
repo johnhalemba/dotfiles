@@ -1,10 +1,12 @@
 #!/bin/sh
-# Install the melange GRUB theme (Fedora, UEFI + Secure Boot) and regenerate grub.cfg.
+# Install a GRUB theme (Fedora, UEFI + Secure Boot) and regenerate grub.cfg.
+# Theme: grub/dusk (default), or `grub/install.sh melange`.
 # Run as your user; it asks for sudo. /etc/default/grub is backed up first.
 # Undo: sudo cp /etc/default/grub.before-melange /etc/default/grub && sudo grub2-mkconfig -o /boot/grub2/grub.cfg
 set -eu
-src="$(cd "$(dirname "$0")" && pwd)/melange"
-dst=/boot/grub2/themes/melange
+theme="${1:-dusk}"   # grub/<theme>/: dusk (default) or melange
+src="$(cd "$(dirname "$0")" && pwd)/$theme"
+dst=/boot/grub2/themes/$theme
 
 sudo install -d "$dst"
 sudo install -m644 "$src"/theme.txt "$src"/background.jpg "$src"/*.png "$src"/*.pf2 "$dst"/

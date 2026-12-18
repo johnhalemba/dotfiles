@@ -1,0 +1,53 @@
+# GRUB theme: dusk (dark), matches st / dwm / dux-shell. Installed by ~/dotfiles/grub/install.sh
+# Colours: bg #1d1b33, sel #322f52, fg #ece6f7, com #b6acd8, faded #7d76a8, accent #eeaab4
+
+title-text: ""
+desktop-image: "background.jpg"
+desktop-color: "#1d1b33"
+terminal-font: "JetBrains Mono Regular 18"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
+terminal-border: "0"
+
++ boot_menu {
+  left = 25%
+  top = 18%
+  width = 50%
+  height = 34%
+  menu_pixmap_style = "menu_*.png"
+  item_font = "JetBrains Mono Regular 24"
+  item_color = "#b6acd8"
+  selected_item_font = "JetBrains Mono Bold 24"
+  selected_item_color = "#eeaab4"
+  selected_item_pixmap_style = "select_*.png"
+  item_height = 48
+  item_padding = 24
+  item_spacing = 8
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  scrollbar = false
+}
+
++ label {
+  left = 25%
+  top = 54%
+  width = 50%
+  align = "center"
+  id = "__timeout__"
+  text = "booting in %d s"
+  font = "JetBrains Mono Regular 18"
+  color = "#7d76a8"
+}
+
++ label {
+  left = 0
+  top = 95%
+  width = 100%
+  align = "center"
+  text = "↑↓ select  •  enter boot  •  e edit  •  c console"
+  font = "JetBrains Mono Regular 18"
+  color = "#7d76a8"
+}

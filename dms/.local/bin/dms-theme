@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Point dux-shell (dms) at a theme from this repo, set its wallpaper and dwm-like locking.
+#   dms-theme          dusk (default): ~/.config/dms/themes/dusk.json + wallpapers/dusk-ribbons.jpg
+#   dms-theme melange  melange.json + wallpapers/melange-night-mountain.jpg
+# settings.json stays machine-local (dux-shell keeps rewriting it); this only sets our keys:
+#   the theme, no Ghostty template (Ghostty has its own dusk/melange themes and the template
+#   would land in this repo), lock after 10 min idle, screen off 30 s after locking, lock
+#   before suspend. Afterwards: `dms-greeter sync` so the login screen follows.
+set -euo pipefail
+
+name="${1:-dusk}"
+declare -A walls=([dusk]=dusk-ribbons.jpg [melange]=melange-night-mountain.jpg)
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/dms"
+f="$dir/settings.json"
+theme="$dir/themes/$name.json"
+dotfiles="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+wall="$dotfiles/wallpapers/${walls[$name]:-}"
+
+[[ -r $theme ]] || { echo "error: $theme missing (run ~/dotfiles/install.sh)" >&2; exit 1; }
+mkdir -p "$dir"
+[[ -s $f ]] || echo '{}' > "$f"
+
+# dux-shell writes settings.json while it runs: stop it around the edit
+running=0
+if systemctl --user is-active --quiet dms.service; then
+  running=1
+  systemctl --user stop dms.service
+fi
+
+jq --arg t "$theme" \
+  '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$t
+   | .matugenTemplateGhostty=false | .acLockTimeout=600 | .batteryLockTimeout=600
+   | .acPostLockMonitorTimeout=30 | .batteryPostLockMonitorTimeout=30 | .lockBeforeSuspend=true' \
+  "$f" > "$f.new" && mv "$f.new" "$f"
+
+if (( running )); then
+  systemctl --user start dms.service
+  if [[ -f $wall ]]; then
+    for _ in {1..20}; do dms ipc call wallpaper set "$wall" >/dev/null 2>&1 && break; sleep 0.5; done
+  fi
+fi
+echo "dux-shell: $name theme set in $f"; (( running )) && echo "wallpaper: $wall" || true

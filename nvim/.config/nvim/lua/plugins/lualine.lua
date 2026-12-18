@@ -2,7 +2,7 @@
 
 require("lualine").setup({
 	options = {
-		theme = "melange", -- melange-nvim ships a dedicated lualine theme
+		theme = "auto", -- built from the colorscheme's highlights (dusk)
 		icons_enabled = true,
 		component_separators = { left = "", right = "" },
 		section_separators = { left = "", right = "" },

@@ -1,5 +1,5 @@
 # ~/.config/ghostty/config
-# Matches the rest of the setup: melange colors (same as Neovim), JetBrainsMono Nerd Font
+# Matches the rest of the setup: dusk colors (same as Neovim), JetBrainsMono Nerd Font
 # (icons in starship, eza, oil, lualine). Reload: Cmd+Shift+,   All options: ghostty +show-config --default --docs
 
 # ---------- Font ----------
@@ -9,9 +9,10 @@ font-thicken = true
 adjust-cell-height = 8%
 
 # ---------- Colors ----------
-# Neovim uses a transparent background, so the terminal's melange background shows through.
+# Neovim uses a transparent background, so the terminal's dusk background shows through.
+# Back to melange: theme = light:dusk-light,dark:dusk-dark
 # Switches with macOS appearance; Neovim, tmux, bat, fzf, k9s follow via the 16-color palette.
-theme = light:melange-light,dark:melange-dark
+theme = light:dusk-light,dark:dusk-dark
 background-opacity = 0.96
 background-blur = 20
 minimum-contrast = 1.1

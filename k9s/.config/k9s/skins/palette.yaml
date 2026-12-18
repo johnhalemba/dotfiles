@@ -1,4 +1,4 @@
-# k9s skin: melange via the terminal palette (selected by K9S_SKIN in .zshenv)
+# k9s skin: the terminal palette (dusk; melange works the same) (selected by K9S_SKIN in .zshenv)
 # Names map to ANSI slots, so dark/light follow the Ghostty theme:
 #   black 0 surface   maroon 1 red      green 2         olive 3 orange   navy 4 blue
 #   purple 5          teal 6 cyan       silver 7 muted  gray 8 comments
@@ -9,7 +9,7 @@ fg: &fg white
 bg: &bg default
 muted: &muted gray
 surface: &surface black
-accent: &accent olive
+accent: &accent fuchsia   # 13: the accent (pink in dusk)
 red: &red red
 green: &green green
 yellow: &yellow yellow

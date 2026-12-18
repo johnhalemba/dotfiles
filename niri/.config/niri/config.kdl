@@ -155,6 +155,8 @@ overview {
 environment {
   XDG_CURRENT_DESKTOP "niri"
 }
+// USB automount + notifications, like dwm (.xinitrc). Config: x11/.config/udiskie
+spawn-at-startup "udiskie"
 hotkey-overlay {
     skip-at-startup
 }
@@ -260,6 +262,7 @@ recent-windows {
 // Include dms files
 include optional=true "dms/colors.kdl"
 include optional=true "dms/layout.kdl"
+include optional=true "dms/animations.kdl"
 include optional=true "dms/alttab.kdl"
 include optional=true "dms/binds-next.kdl"
 include optional=true "dms/binds.kdl"

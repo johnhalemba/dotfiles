@@ -1,0 +1,7 @@
+[Desktop Entry]
+# Overrides /etc/xdg/autostart/picom.desktop (from the picom package): ~/.xinitrc already
+# starts picom for dwm, and under Niri it only fails ("Another composite manager").
+Type=Application
+Name=picom
+Exec=picom
+Hidden=true

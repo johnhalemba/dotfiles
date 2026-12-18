@@ -48,9 +48,10 @@ xss-lock
 jetbrains-mono-fonts-all
 google-noto-color-emoji-fonts
 
-# ---------- Niri + dux-shell (Wayland session next to dwm: niri-session on tty2) ----------
-# dms, matugen, ghostty and the newer quickshell (>= 0.3, dux-shell needs it) come from the
-# duxlabs/dms and duxlabs/dux-repo COPRs, which install.sh enables first.
+# ---------- Niri + dux-shell (Wayland session next to dwm, started from dux-greeter) ----------
+# dms, matugen and ghostty come from the duxlabs/dms and duxlabs/dux-repo COPRs, which
+# install.sh enables first. Since 2.2 dux-shell runs on dux-qt-runtime (a dms dependency),
+# not Quickshell.
 niri
 xwayland-satellite
 xdg-desktop-portal-gnome
@@ -58,8 +59,10 @@ xdg-desktop-portal-gtk
 dms
 matugen
 ghostty
-quickshell
 dux-greeter   # login screen (greetd), see README
+noctalia      # shell for the Umbriel trial session (Mango and Umbriel come from Terra, install.sh)
+bluez         # bluetooth (dux-shell's bluetooth widget; install.sh enables bluetooth.service)
+tuned-ppd     # power profiles for dux-shell (install.sh enables tuned-ppd.service)
 plymouth-theme-spinner   # boot splash + PIN prompt theme base (plymouth/install.sh)
 plymouth-plugin-label
 
@@ -75,6 +78,7 @@ swtpm
 edk2-ovmf
 
 # ---------- dwm session (.xinitrc, dwm keys, quickshell bar) ----------
+quickshell    # the dwm bar in ~/.config/quickshell (dux-shell no longer uses it)
 xorg-x11-server-Xorg
 xorg-x11-xinit
 xorg-x11-xauth
@@ -116,11 +120,13 @@ libva-utils
 fprintd
 fprintd-pam
 thermald
+alsa-sof-firmware   # EliteBook audio (Intel SOF DSP): no sound without it
 snapper
-kmscon
+kmscon   # Fedora 45's VT console (replaced agetty); start Niri from the greeter, not from a kmscon VT
 
 # Outside Fedora's repos, install.sh adds the repos and installs them:
 #   RPM Fusion: ffmpeg (swapped for ffmpeg-free), intel-media-driver
+#   Terra (limited to these): mangowm, umbriel-nightly (+ xdg-desktop-portal-umbriel-nightly)
 #   brave-origin (Brave repo), code (VS Code repo),
 #   docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin (Docker repo)
 #   Flatpak (Flathub): md.obsidian.Obsidian

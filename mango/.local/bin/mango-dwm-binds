@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# dwm habits on top of dux-shell's stock Mango binds, same as niri/personal.kdl does for Niri.
+# Mango flags a key bound twice as a conflict instead of letting the later bind win, so
+# these go through `dms keybinds set`, which rewrites ~/.config/mango/dms/binds.conf
+# (machine-local, dux-shell's). Safe to re-run, e.g. after `dms setup` resets the binds.
+set -euo pipefail
+s() { dms keybinds set mangowc "$1" "$2" --desc "$3" >/dev/null; echo "  $1  $3"; }
+
+echo "Mango: dwm binds"
+# dux-shell's keys that the dwm ones below take, moved first
+s SUPER+ALT+c      "spawn dms ipc call color-picker toggle"     "Color Picker"
+s SUPER+ALT+Return "dwindle_toggle_split_direction"             "Toggle Split Direction"
+# dmenu habit (dux-shell: cycle display profile)
+s SUPER+p          "spawn dms ipc call spotlight toggle"        "Application Launcher"
+# dwm termcmd
+s SUPER+SHIFT+Return "spawn ghostty"                            "Open Terminal"
+# dwm-keys habit: Super+/ lists the binds
+s SUPER+slash      "spawn dms ipc call keybinds toggle mangowc" "Keyboard Shortcuts"
+# dwm: file manager, log out, killclient (dux-shell: power menu, also on Super+X; colour picker)
+s SUPER+SHIFT+e    "spawn pcmanfm"                              "Files"
+s SUPER+SHIFT+q    "quit"                                       "Log Out"
+s SUPER+SHIFT+c    "killclient"                                 "Close Window"
+# Windows 11 VM over Remote Desktop; same key in dwm and Niri
+s SUPER+ALT+w      "spawn win11"                                "Windows 11 VM"

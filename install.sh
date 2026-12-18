@@ -63,14 +63,13 @@ if [[ $(uname) == Darwin ]]; then
     done
   fi
 else
-  PACKAGES+=(x11 dms niri vm)  # dwm session, dux-shell theme, niri config, win11 VM commands
+  PACKAGES+=(x11 dms niri vm mango umbriel noctalia)  # dwm session, dux-shell theme, niri config, win11 VM commands, trial sessions
   if [[ -z ${SKIP_PACKAGES:-} ]] && command -v dnf >/dev/null; then
-    echo "==> dnf copr enable duxlabs/dms duxlabs/dux-repo (dux-shell, quickshell >= 0.3, ghostty)"
+    echo "==> dnf copr enable duxlabs/dms duxlabs/dux-repo (dux-shell, dux-greeter, ghostty)"
     sudo dnf copr enable -y duxlabs/dms
     sudo dnf copr enable -y duxlabs/dux-repo
     echo "==> dnf install (packages-fedora.txt)"
     sudo dnf install -y $(sed 's/#.*//' "$DOTFILES/packages-fedora.txt")
-    sudo dnf upgrade -y quickshell   # a Fedora quickshell installed earlier is too old for dux-shell
 
     echo "==> Third-party repos: RPM Fusion, Brave, VS Code, Docker"
     fedora=$(rpm -E %fedora)
@@ -88,9 +87,18 @@ else
         sudo tee /etc/yum.repos.d/vscode.repo >/dev/null
     fi
     rpm -q ffmpeg >/dev/null || sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing
+
+    # Terra: only the trial sessions and Bibata cursors. Terra also ships matugen and ghostty, which come from
+    # the dux COPRs, so it's limited to its own packages and these.
+    if ! rpm -q terra-release >/dev/null; then
+      sudo dnf install -y --nogpgcheck --repofrompath "terra,https://repos.fyralabs.com/terra$fedora" terra-release
+    fi
+    sudo dnf config-manager setopt terra.includepkgs='terra-release*,terra-gpg-keys*,mangowm*,umbriel*,xdg-desktop-portal-umbriel*,bibata-cursor-theme*'
+    sudo dnf install -y mangowm umbriel-nightly bibata-cursor-theme   # + Bibata cursors
     sudo dnf install -y intel-media-driver brave-origin code \
       docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-    sudo usermod -aG docker,libvirt "$USER"
+    sudo usermod -aG docker,libvirt,input "$USER"   # input: dux-shell reads input devices
+    sudo systemctl enable bluetooth.service tuned-ppd.service   # dux-shell bluetooth + power profiles
 
     echo "==> Flatpak: Obsidian"
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -102,7 +110,7 @@ fi
 # Directories several packages (and other tools) share, or that apps write their own files into
 # (k9s config.yaml): created for real, never replaced
 # (dms + niri: dux-shell writes its own files next to the linked ones)
-SHARED_DIRS=(.config .local .local/bin .config/k9s .config/gowall .config/dms .config/dms/themes .config/niri .config/gtk-3.0 .config/fontconfig .config/fontconfig/conf.d)
+SHARED_DIRS=(.config .local .local/bin .config/k9s .config/gowall .config/dms .config/dms/themes .config/niri .config/autostart .config/mango .config/umbriel .config/noctalia .config/noctalia/palettes .config/gtk-3.0 .config/fontconfig .config/fontconfig/conf.d)
 
 # Paths a package links, relative to $HOME: targets <pkg> [subdir]
 targets() {
@@ -143,6 +151,39 @@ for f in .config/zsh/local.zsh .config/git/config.local .config/git/config.work 
 done
 
 mkdir -p "$HOME/.local/state/zsh" "$HOME/.cache/zsh"
+
+# ---------- Linux: dux-shell ----------
+# dms.service starts with Niri and Mango only (Fedora installs it disabled). Not with every
+# graphical session: Umbriel runs Noctalia instead (umbriel/.config/umbriel/config.toml).
+if [[ $(uname) == Linux ]] && command -v dms >/dev/null; then
+  echo "==> dux-shell: start with Niri and Mango, dusk theme"
+  systemctl --user disable dms.service 2>/dev/null || true  # an older install.sh tied it to every session
+  for c in niri mango; do
+    dms systemd enable --compositor "$c" ||
+      echo "    note: run 'dms systemd enable --compositor $c' after logging in"
+  done
+  "$HOME/.local/bin/dms-theme" || echo "    note: run dms-theme after logging in"
+
+  # Niri's stock binds (dms/binds.kdl): dux-shell's first start leaves it empty, and an empty
+  # one means no focus/workspace keys at all. Fill it from a scratch deploy, keep any others.
+  if command -v niri >/dev/null && [[ ! -s $HOME/.config/niri/dms/binds.kdl ]]; then
+    tmp=$(mktemp -d)
+    HOME=$tmp XDG_CONFIG_HOME=$tmp/.config dms setup headless --compositor niri --no-systemd >/dev/null
+    mkdir -p "$HOME/.config/niri/dms"
+    cp "$tmp/.config/niri/dms/binds.kdl" "$HOME/.config/niri/dms/"
+    rm -rf "$tmp"
+  fi
+
+  # Mango's dms/*.conf fragments (dux-shell's, machine-local). `dms setup` won't write them
+  # next to the linked config.conf, so deploy into a scratch HOME and copy them over.
+  if command -v mango >/dev/null && [[ ! -e $HOME/.config/mango/dms/binds.conf ]]; then
+    tmp=$(mktemp -d)
+    HOME=$tmp XDG_CONFIG_HOME=$tmp/.config dms setup headless --compositor mango --no-systemd >/dev/null
+    cp -r "$tmp/.config/mango/dms" "$HOME/.config/mango/"
+    rm -rf "$tmp"
+    "$HOME/.local/bin/mango-dwm-binds"
+  fi
+fi
 
 # ---------- macOS system defaults ----------
 if [[ $(uname) == Darwin && -z ${SKIP_DEFAULTS:-} && -x "$DOTFILES/macos/defaults.sh" ]]; then

@@ -3,5 +3,5 @@ Xft.antialias: true
 Xft.hinting: true
 Xft.hintstyle: hintslight
 Xft.rgba: rgb
-Xcursor.theme: Adwaita
+Xcursor.theme: Bibata-Modern-Amber
 Xcursor.size: 24

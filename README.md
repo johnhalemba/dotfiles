@@ -4,19 +4,26 @@ macOS and Fedora (dwm) setup for DevOps work (Kubernetes, Flux, Helm, Terraform,
 one shell, one editor, one terminal. Each tool's config lives in `~/.config` and is symlinked
 from this repo with [GNU stow](https://www.gnu.org/software/stow/).
 
+**NixOS**: `flake.nix` + `nix/` describe the EliteBook as a NixOS system (Niri + dux-shell, dwm),
+with home-manager linking the same configs instead of stow. Install guide and daily use:
+[nix/README.md](nix/README.md). The Fedora and macOS instructions below stay valid.
+
 | Package | Links to | What |
 |---|---|---|
 | `zsh` | `~/.zshenv`, `~/.config/zsh` | zsh via `ZDOTDIR`, starship prompt, fzf/fzf-tab, zoxide, DevOps aliases, production guards, Keychain secrets — see [zsh/.config/zsh/README.md](zsh/.config/zsh/README.md) |
 | `direnv` | `~/.config/direnv` | per-directory env + `use_secret`, `use_kube_context`, `use_az_subscription` |
 | `nvim` | `~/.config/nvim` | Neovim ≥ 0.12, native `vim.pack`, LSP for Terraform/YAML/Helm/Docker — see [nvim/.config/nvim/README.md](nvim/.config/nvim/README.md) |
-| `ghostty` | `~/.config/ghostty` | terminal, melange theme, quick terminal on Ctrl+` |
+| `ghostty` | `~/.config/ghostty` | terminal, dusk theme (melange kept), quick terminal on Ctrl+` |
 | `git` | `~/.config/git` | delta pager, sane defaults, global ignore (Terraform plans/state) |
 | `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
-| `k9s` | `~/.config/k9s/skins` | melange skin (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
-| `gowall` | `~/.config/gowall/config.yml` | `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
+| `k9s` | `~/.config/k9s/skins` | `palette` skin: the terminal's ANSI colours (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
+| `gowall` | `~/.config/gowall/config.yml` | `dusk` / `dusk-light` and `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
 | `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed,display-setup,display-watch}`, `~/.config/{quickshell,picom,udiskie}`, GTK 3 `gtk.css`/`settings.ini`, fontconfig Nerd Font fallback | dwm session started with `startx`, its Quickshell bar and desktop bits |
 | `niri` (Linux only) | `~/.config/niri/{config.kdl,personal.kdl}` | Niri, Wayland session next to dwm; `dms/` next to it is dux-shell's, generated |
-| `dms` (Linux only) | `~/.config/dms/themes/melange.json` | melange theme for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
+| `dms` (Linux only) | `~/.config/dms/themes/{dusk,melange}.json`, `~/.local/bin/dms-theme` | dusk / melange themes for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
+| `mango` (Linux, trial) | `~/.config/mango/config.conf`, `~/.local/bin/mango-dwm-binds` | [Mango](#trial-sessions-mango-and-umbriel-linux) with dux-shell; `dms/` next to it is dux-shell's |
+| `umbriel` (Linux, trial) | `~/.config/umbriel/config.toml` | [Umbriel](#trial-sessions-mango-and-umbriel-linux), started with Noctalia |
+| `noctalia` (Linux, trial) | `~/.config/noctalia/{theme.toml,palettes/{Dusk,Melange}.json}` | dusk for the Noctalia shell (Umbriel session) |
 
 `suckless/` is not a stow package: it holds the sources of my dwm, st, dmenu and slock
 builds (upstream + one commit per patch, imported with their full history), and `suckless/themes/`
@@ -24,20 +31,33 @@ the shared colour header. See [Suckless builds](#suckless-builds-linux).
 
 ## Colors
 
-One palette everywhere: [melange](https://github.com/savq/melange-nvim). On Linux, st, dwm, dmenu
-and slock are compiled with the same values (`suckless/themes/melange.h`). Ghostty holds it
-(`light:melange-light,dark:melange-dark`, switching with macOS appearance), and the other tools draw
+One palette everywhere: **dusk**, taken from the wallpaper (deep indigo, blush-pink accent,
+lavender, amber). The previous palette, [melange](https://github.com/savq/melange-nvim), is kept
+next to it everywhere and can be switched back per tool. On Linux, st, dwm, dmenu and slock are
+compiled with the same values (`suckless/themes/dusk.h`). Ghostty holds it
+(`light:dusk-light,dark:dusk-dark`, switching with macOS appearance), and the other tools draw
 with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
-Neovim (detects the terminal background), tmux status bar, starship, bat / man / delta
-(`BAT_THEME=ansi`), fzf (`--color=16`), eza, k9s skin.
+tmux status bar, starship, bat / man / delta (`BAT_THEME=ansi`), fzf (`--color=16`), eza, k9s skin
+(ANSI 13, pink, is the accent). Neovim uses `colors/dusk.lua`, the same palette drawn by
+mini.base16, and picks dark/light from the terminal background. The same values are in dux-shell
+(`dms/.config/dms/themes/dusk.json`, which also colours Niri and Mango borders), Noctalia
+(`palettes/Dusk.json`), GRUB and Plymouth (`grub/dusk`, `plymouth/dusk`).
 
-Wallpaper: [`wallpapers/melange-night-mountain.jpg`](wallpapers/melange-night-mountain.jpg), 3440×1440
-(ultrawide; 16:9 screens crop the sides). It's `White-Mountain.jpg` from
-[gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers), recolored with
-`gowall convert … -t melange-nvim` (output lands in `~/Pictures/gowall`). Set it on every display:
+Back to melange: `theme = light:melange-light,dark:melange-dark` in Ghostty,
+`vim.cmd.colorscheme("melange")` in `nvim/.../colors.lua`, `dms-theme melange`,
+`rebuild-suckless melange`, `custom_palette = "Melange"` for Noctalia, and
+`grub/install.sh melange` / `plymouth/install.sh melange`.
+
+Wallpaper: [`wallpapers/dusk-ribbons.jpg`](wallpapers/dusk-ribbons.jpg), 5000×2813, Microsoft's
+"Premium Performance" Windows theme (the `.deskthemepack` inside the Store `.msix`, converted to
+JPEG). `dms-theme` sets it in dux-shell, `macos/defaults.sh` on macOS. The melange one,
+[`wallpapers/melange-night-mountain.jpg`](wallpapers/melange-night-mountain.jpg) (3440×1440), is
+`White-Mountain.jpg` from [gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers),
+recolored with `gowall convert … -t melange-nvim` (output lands in `~/Pictures/gowall`). Set one on
+every Mac display:
 
 ```sh
-osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/melange-night-mountain.jpg\""
+osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/dusk-ribbons.jpg\""
 ```
 
 `Brewfile` (core), `Brewfile.work` (Kubernetes/Flux/Azure/Terraform) and `Brewfile.personal` (Rust/gowall/Claude Code) list every CLI tool, minimal GUI cask and font the configs expect.
@@ -65,7 +85,7 @@ Both Macs share the same minimal core (`Brewfile`: CLI tools, Ghostty, JetBrains
 Raycast, Obsidian, BetterDisplay, Shottr) and `macos/defaults.sh` (fast key repeat matching
 Linux, no press-and-hold for Neovim, `Ctrl+Space` freed for tmux, minimal auto-hide Dock, Finder
 hidden files/path bar/list view, `Ctrl+Cmd+drag` window move, screenshots in `~/Pictures/Screenshots`,
-melange wallpaper, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`). Bitwarden stays in
+dusk wallpaper, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`). Bitwarden stays in
 `Brewfile.personal` (with its SSH Agent enabled via `local.zsh`) so personal credentials never touch
 the company Mac.
 
@@ -98,7 +118,7 @@ bottom-left keys (`Ctrl+Opt+Cmd`). `Thumb+O` stays reserved for **Shottr OCR**.
 | `Thumb+=` / `-` | Make Larger / Make Smaller |
 | `Thumb+T` / `B` / `V` | Ghostty / Browser / Obsidian (Vault) |
 | `Thumb+S` / `E` / `F` | Teams (or Discord) / Outlook (or Mail) / Finder |
-| `Thumb+D` / `.` | Toggle Dark–Light Appearance (melange) / Raycast Notes |
+| `Thumb+D` / `.` | Toggle Dark–Light Appearance (dusk) / Raycast Notes |
 | `Thumb+O` | Shottr OCR (not bound in Raycast) |
 
 To update the saved export after changing Raycast settings: **Export Settings & Data** (encrypted)
@@ -121,7 +141,7 @@ In order, on a fresh Fedora (minimal / Everything install is fine). Each step li
 7. Boot: `~/dotfiles/grub/install.sh`, `~/dotfiles/plymouth/install.sh`.
 8. System files: [dock lid rules](#displays-dock-and-clamshell-linux), [Keychron udev rule](#keychron-linux) (command in the file),
    [docker/daemon.json](#windows-11-vm-linux), then the [trimmed services](#services-trimmed-linux) commands.
-9. dux-shell settings: restore `settings.json` from step 1, or redo [Niri + dux-shell](#niri--dux-shell-linux).
+9. dux-shell settings: restore `settings.json` from step 1, or run `dms-theme` ([Niri + dux-shell](#niri--dux-shell-linux)).
 10. Secrets: `secret-set NAME` for each one; `git/config.local` and `zsh/local.zsh` from step 1.
 11. Windows VM if wanted: ISOs into `/var/lib/libvirt/images`, `win11-create`.
 
@@ -138,7 +158,7 @@ In order, on a fresh Fedora (minimal / Everything install is fine). Each step li
 
 ```sh
 rebuild-suckless            # build + sudo make install dwm st dmenu slock with themes/current.h
-rebuild-suckless gruvbox    # switch theme (melange, kanagawa, gruvbox), rebuild everything
+rebuild-suckless gruvbox    # switch theme (dusk, melange, kanagawa, gruvbox), rebuild everything
 ```
 
 It also writes the palette for the Quickshell bar (`~/.config/quickshell/colors.js`) and GTK
@@ -154,24 +174,26 @@ git fetch https://git.suckless.org/dwm master && git merge -X subtree=suckless/d
 
 ## Boot: GRUB theme (Linux)
 
-`grub/melange/`: melange GRUB theme (JetBrains Mono, the wallpaper cropped to 16:9 and darkened,
-accent orange selection). `grub/install.sh` copies it to `/boot/grub2/themes/melange`, switches
+`grub/dusk/`: dusk GRUB theme (JetBrains Mono, the wallpaper scaled to 1920×1080, blurred and
+darkened, pink selection; `grub/melange/` is the melange one). `grub/install.sh [dusk|melange]`
+copies it to `/boot/grub2/themes/<theme>`, switches
 GRUB to `gfxterm` and regenerates `grub.cfg` (backup: `/etc/default/grub.before-melange`).
 Password for editing entries / the GRUB console: `sudo grub2-setpassword` (normal boots stay
 password-free).
 
 ## Boot: Plymouth theme (Linux)
 
-`plymouth/melange/`: Fedora's spinner theme recoloured to melange, for the boot splash and the
-disk / TPM PIN prompt (`#292522` background, orange-bordered field and spinner, Fedora logo at the bottom). The prompt text
+`plymouth/dusk/`: Fedora's spinner theme recoloured to dusk (from `plymouth/melange/`), for the
+boot splash and the disk / TPM PIN prompt (`#1d1b33` background, pink-bordered field and spinner,
+Fedora logo at the bottom). The prompt text
 stays in the system font (Noto Sans): in the initramfs Plymouth draws text only with that.
-`plymouth/install.sh` installs it and rebuilds the initramfs; undo with
+`plymouth/install.sh [dusk|melange]` installs it and rebuilds the initramfs; undo with
 `sudo plymouth-set-default-theme -R text`.
 
 ## Login: dux-greeter (Linux)
 
 [dux-greeter](https://github.com/duxlabs-dev/dux-shell) on greetd, themed like dux-shell (`dms-greeter sync`
-copies the melange theme and wallpaper). It offers Niri and dwm. It starts every session as
+copies the dux-shell theme and wallpaper). It offers Niri and dwm. It starts every session as
 Wayland, so dwm goes through `suckless/session/dwm-session` (`startx` + `~/.xinitrc`, log in
 `~/.local/state/dwm-session.log`) and `dwm.desktop`, both installed to `/usr/local` by `rebuild-suckless`.
 
@@ -259,8 +281,17 @@ sudo systemctl disable --now sshd.service && sudo firewall-cmd --permanent --zon
 
 ## Niri + dux-shell (Linux)
 
-A Wayland session next to dwm: log in on tty2 (`Ctrl+Alt+F2`) and run `niri-session`; dwm keeps
-tty1. dux-shell (bar, launcher, notifications, lock screen) starts with it as the `dms` user service.
+A Wayland session next to dwm, picked in [dux-greeter](#login-dux-greeter-linux). dux-shell (bar,
+launcher, notifications, lock screen) starts with it as the `dms` user service, which Fedora
+installs disabled: `install.sh` runs `dms systemd enable --compositor niri` (and `mango`), which ties
+it to those sessions only, not to Umbriel. Without it Niri comes
+up bare (no bar, and none of the `dms/*.kdl` binds/layout/outputs below exist).
+
+Fedora 45 runs **kmscon** instead of agetty on the VTs. kmscon keeps the display itself, so
+`niri-session` typed on a kmscon VT doesn't start properly: use the greeter (greetd already
+`Conflicts=kmsconvt@tty1`). For a tty-only fallback, give one VT a plain getty back:
+`sudo systemctl mask kmsconvt@tty1 && sudo ln -sf /usr/lib/systemd/system/getty@.service /etc/systemd/system/autovt@tty1.service`,
+log in there and run `niri-session -l`.
 
 - `config.kdl`: Polish layout, key repeat 300/40 like dwm, then dux-shell's `dms/*.kdl` includes.
 - `personal.kdl`, included last so its binds win: `Super+P` launcher, `Super+Shift+Return`
@@ -268,17 +299,35 @@ tty1. dux-shell (bar, launcher, notifications, lock screen) starts with it as th
   the colour picker moved to `Super+Alt+C`).
   Everything else is dux-shell's stock set: `Super+Shift+/` shows it.
 
-dux-shell's settings are machine-local. On a new machine, point it at the melange theme, stop its
-Ghostty template (Ghostty has its own melange theme, and that file would land in this repo), and
-lock like dwm does (10 min idle, screen off 30 s after locking, lock before suspend):
+dux-shell's settings are machine-local. `dms-theme [dusk|melange]` (run by `install.sh`, safe to
+re-run) points it at the theme and its wallpaper, stops its Ghostty template (Ghostty has its own
+dusk and melange themes, and that
+file would land in this repo), and locks like dwm does (10 min idle, screen off 30 s after locking,
+lock before suspend). It stops `dms` around the edit, since dux-shell rewrites `settings.json`
+while it runs. Then `dms-greeter sync` so the login screen matches.
 
-```sh
-f=~/.config/dms/settings.json; jq --arg t ~/.config/dms/themes/melange.json \
-  '.currentThemeName="custom" | .currentThemeCategory="custom" | .customThemeFile=$t
-   | .matugenTemplateGhostty=false | .acLockTimeout=600 | .batteryLockTimeout=600
-   | .acPostLockMonitorTimeout=30 | .batteryPostLockMonitorTimeout=30 | .lockBeforeSuspend=true' \
-  "$f" > "$f.new" && mv "$f.new" "$f"
-```
+## Trial sessions: Mango and Umbriel (Linux)
+
+Two more sessions in dux-greeter, to try next to Niri. Both from [Terra](https://terra.fyralabs.com),
+which `install.sh` adds limited to `mangowm`, `umbriel-nightly` and Umbriel's portal (Terra also
+ships matugen and ghostty, which come from the dux COPRs). Whichever isn't kept: delete its stow
+package(s), its lines in `install.sh` / `packages-fedora.txt`, and this section.
+
+- **Mango** ([mangowm](https://mangowm.github.io)): dwl-based, dwm-style tags and layouts, with
+  dux-shell (`dms.service` starts with `mango-session.target`). `config.conf` sets the Polish
+  layout and key repeat, then sources dux-shell's `dms/*.conf` (binds, dusk colours, layout),
+  which `install.sh` deploys. Mango treats a key bound twice as a conflict instead of letting the
+  later one win, so the dwm keys (`Super+P` launcher, `Super+Shift+Return` terminal,
+  `Super+Shift+C` close, `Super+Shift+Q` log out, `Super+Shift+E` files, `Super+/` key list,
+  `Super+Alt+W` win11) go into `dms/binds.conf` through `mango-dwm-binds` (`dms keybinds set`).
+  Moved to make room: colour picker `Super+Alt+C`, split direction `Super+Alt+Return`; power menu
+  stays on `Super+X`. Check after editing: `cd ~/.config/mango && mango -p`.
+- **Umbriel** (`umbriel-nightly`, work in progress) with the **Noctalia** shell (Fedora's `noctalia`),
+  started by `autostart` in its config. `config.toml` is the packaged example with
+  `dotfiles:`-marked changes: Polish layout, key repeat, ghostty, the same dwm keys (window pinning
+  moved to `Super+Alt+P`; tapping `Super` alone also opens the launcher). Check: `umbriel config validate`.
+  Noctalia is set to `palettes/Dusk.json` (built from the dux-shell and Ghostty dusk themes)
+  by `theme.toml`; `noctalia config validate`. Its GUI changes go to `~/.local/state/noctalia/`.
 
 ## tmux
 

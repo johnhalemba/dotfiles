@@ -6,12 +6,18 @@ if [ -n "$1" ]; then
   [ -f "themes/$1.h" ] || { echo "no theme themes/$1.h" >&2; exit 1; }
   ln -sfn "$1.h" themes/current.h
 fi
-for p in dwm st dmenu slock; do
-  (cd "$p" && make clean && make && sudo make install)
-done
-# session entry for the greeter (dux-greeter lists /usr/local/share/xsessions)
-sudo install -Dm755 session/dwm-session /usr/local/bin/dwm-session
-sudo install -Dm644 session/dwm.desktop /usr/local/share/xsessions/dwm.desktop
+if [ -e /etc/NIXOS ]; then
+  # NixOS builds and installs them (nix/pkgs/suckless.nix, with themes/current.h), and the
+  # session entry (nix/modules/nixos/dwm.nix): a rebuild of the system does both
+  nh os switch
+else
+  for p in dwm st dmenu slock; do
+    (cd "$p" && make clean && make && sudo make install)
+  done
+  # session entry for the greeter (dux-greeter lists /usr/local/share/xsessions)
+  sudo install -Dm755 session/dwm-session /usr/local/bin/dwm-session
+  sudo install -Dm644 session/dwm.desktop /usr/local/share/xsessions/dwm.desktop
+fi
 # same colours for the Quickshell bar (it hot-reloads when this file changes)
 mkdir -p ~/.config/quickshell
 { echo ".pragma library"

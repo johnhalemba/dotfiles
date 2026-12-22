@@ -81,6 +81,7 @@
   environment.systemPackages = with pkgs; [
     ghostty
     brave-origin
+    antigravity-hub # the Antigravity desktop app (plain `antigravity` is the IDE)
     vscode
     obsidian
     bitwarden-desktop

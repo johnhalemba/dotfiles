@@ -51,6 +51,12 @@
     nssmdns4 = true;
   };
   services.usbmuxd.enable = true; # iPhone (ifuse)
+  # AirDrop-like sharing with the iPhone and Macs over the same Wi-Fi (LocalSend app on both).
+  # openFirewall: port 53317 TCP+UDP; without it the laptop just doesn't show up on the phone.
+  programs.localsend = {
+    enable = true;
+    openFirewall = true;
+  };
 
   # ---------- Fonts ----------
   fonts.packages = with pkgs; [

@@ -22,6 +22,8 @@ in
     # tmux helpers
     ".local/bin/clip-copy".source = link "tmux/.local/bin/clip-copy";
     ".local/bin/tmux-sessionizer".source = link "tmux/.local/bin/tmux-sessionizer";
+    # one theme for the whole machine, from prefs/<hostname>
+    ".local/bin/theme".source = link "theme/.local/bin/theme";
   };
   xdg.configFile = {
     "zsh".source = link "zsh/.config/zsh";

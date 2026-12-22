@@ -2,22 +2,33 @@
 # usage: rebuild-suckless [theme]   e.g. rebuild-suckless gruvbox   (themes: ~/dotfiles/suckless/themes/*.h)
 set -e
 cd "$HOME/dotfiles/suckless"
-if [ -n "$1" ]; then
+if [ -n "${1:-}" ]; then
   [ -f "themes/$1.h" ] || { echo "no theme themes/$1.h" >&2; exit 1; }
-  ln -sfn "$1.h" themes/current.h
 fi
 if [ -e /etc/NIXOS ]; then
-  # NixOS builds and installs them (nix/pkgs/suckless.nix, with themes/current.h), and the
-  # session entry (nix/modules/nixos/dwm.nix): a rebuild of the system does both
-  nh os switch
-else
-  for p in dwm st dmenu slock; do
-    (cd "$p" && make clean && make && sudo make install)
-  done
-  # session entry for the greeter (dux-greeter lists /usr/local/share/xsessions)
-  sudo install -Dm755 session/dwm-session /usr/local/bin/dwm-session
-  sudo install -Dm644 session/dwm.desktop /usr/local/share/xsessions/dwm.desktop
+  # NixOS builds and installs them (nix/pkgs/suckless.nix) with SUCKLESS_THEME or THEME from
+  # ~/dotfiles/prefs/<hostname>, plus the session entry and the GTK/Quickshell colours: a rebuild
+  # of the system does all of it. `rebuild-suckless gruvbox` sets SUCKLESS_THEME=gruvbox.
+  if [ -n "${1:-}" ]; then
+    prefs="$HOME/dotfiles/prefs/$(hostname -s)"
+    [ -f "$prefs" ] || cp "$HOME/dotfiles/prefs/default" "$prefs"
+    if grep -q '^[[:space:]]*SUCKLESS_THEME[[:space:]]*=' "$prefs"; then
+      sed -i "s/^[[:space:]]*SUCKLESS_THEME[[:space:]]*=.*/SUCKLESS_THEME=$1/" "$prefs"
+    else
+      echo "SUCKLESS_THEME=$1" >>"$prefs"
+    fi
+    echo "SUCKLESS_THEME=$1 in $prefs"
+  fi
+  exec nh os switch "$HOME/dotfiles"
 fi
+# Fedora: themes/current.h picks the theme
+if [ -n "${1:-}" ]; then ln -sfn "$1.h" themes/current.h; fi
+for p in dwm st dmenu slock; do
+  (cd "$p" && make clean && make && sudo make install)
+done
+# session entry for the greeter (dux-greeter lists /usr/local/share/xsessions)
+sudo install -Dm755 session/dwm-session /usr/local/bin/dwm-session
+sudo install -Dm644 session/dwm.desktop /usr/local/share/xsessions/dwm.desktop
 # same colours for the Quickshell bar (it hot-reloads when this file changes)
 mkdir -p ~/.config/quickshell
 { echo ".pragma library"

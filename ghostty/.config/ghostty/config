@@ -10,10 +10,13 @@ adjust-cell-height = 8%
 
 # ---------- Colors ----------
 # Neovim uses a transparent background, so the terminal's meadow background shows through.
-# meadow, from wallpapers/meadow-{day,night}.jpg. Back to dusk: theme = light:dusk-light,dark:dusk-dark
+# meadow, from wallpapers/meadow-{day,night}.jpg, is the default; another one: `theme dusk`.
 # Switches with the system appearance (macOS, or the portal colour scheme on Linux); Neovim,
 # tmux, bat, fzf, k9s follow via the 16-color palette.
 theme = light:meadow-light,dark:meadow-dark
+# This machine's theme and font size from ~/dotfiles/prefs/<hostname>, written by `theme`
+# (loaded after this file, so it wins; missing until `theme` runs once)
+config-file = ?~/.config/dotfiles/ghostty.conf
 background-opacity = 0.96
 background-blur = 20
 minimum-contrast = 1.1

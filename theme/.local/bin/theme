@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# theme: one colour theme for this machine, kept in ~/dotfiles/prefs/<hostname> (see prefs/default).
+#   theme              apply this machine's prefs (after editing the file, or after a git pull)
+#   theme meadow       set THEME=meadow in the prefs, then apply
+#   theme --list       the themes there are, and which one is set
+#   theme --no-switch  on NixOS: don't run `nh os switch` (do it yourself later)
+# Applies:
+#   Ghostty    ~/.config/dotfiles/ghostty.conf (theme, font size), included by Ghostty's config
+#   Neovim     reads THEME from the prefs when it starts
+#   Linux      dux-shell theme and wallpaper (dms-theme); NixOS: `nh os switch` rebuilds dwm/st/
+#              dmenu/slock, the GTK/Quickshell colours and the boot screen; Fedora: rebuild-suckless
+#   macOS      the wallpaper (night or day picture from the appearance, for meadow)
+# Bash 3.2 compatible: macOS runs it with /bin/bash.
+set -euo pipefail
+
+dotfiles="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+host="$(hostname -s)"
+prefs="$dotfiles/prefs/$host"
+switch=1
+name=""
+
+themes() { # every theme with a Ghostty pair (ghostty/.config/ghostty/themes/<name>-dark)
+  for f in "$dotfiles"/ghostty/.config/ghostty/themes/*-dark; do basename "$f" -dark; done
+}
+get() { # value of KEY in the prefs, empty if unset
+  sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([^#[:space:]]*\).*/\1/p" "$prefs" | tail -n 1
+}
+set_key() {
+  if grep -q "^[[:space:]]*$1[[:space:]]*=" "$prefs"; then
+    sed -i.bak "s/^[[:space:]]*$1[[:space:]]*=.*/$1=$2/" "$prefs" && rm -f "$prefs.bak"
+  else
+    printf '%s=%s\n' "$1" "$2" >>"$prefs"
+  fi
+}
+
+for a in "$@"; do
+  case $a in
+    -h | --help) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -l | --list) list=1 ;;
+    --no-switch) switch=0 ;;
+    -*) echo "theme: unknown option $a (theme --help)" >&2; exit 2 ;;
+    *) name=$a ;;
+  esac
+done
+
+if [[ ! -f $prefs ]]; then
+  cp "$dotfiles/prefs/default" "$prefs"
+  echo "created prefs/$host from prefs/default: commit it to keep this machine's choices"
+fi
+
+if [[ -n ${list:-} ]]; then
+  current="$(get THEME)"
+  for t in $(themes); do [[ $t == "${current:-meadow}" ]] && echo "* $t" || echo "  $t"; done
+  exit 0
+fi
+
+if [[ -n $name ]]; then
+  themes | grep -x "$name" >/dev/null || { echo "theme: no theme '$name' (have: $(themes | paste -sd " " -))" >&2; exit 1; }
+  set_key THEME "$name"
+fi
+
+theme="$(get THEME)"; theme="${theme:-meadow}"
+font="$(get FONT_SIZE)"
+echo "prefs/$host: THEME=$theme${font:+ FONT_SIZE=$font}"
+
+# ---------- Ghostty ----------
+mkdir -p "$HOME/.config/dotfiles"
+{
+  echo "# Written by \`theme\` from ~/dotfiles/prefs/$host: edit that file and run \`theme\`, not this one."
+  echo "theme = light:$theme-light,dark:$theme-dark"
+  [[ -n $font ]] && echo "font-size = $font"
+} >"$HOME/.config/dotfiles/ghostty.conf"
+echo "ghostty: reload its config (Ctrl+Shift+, on Linux, Cmd+Shift+, on macOS) or open a new window"
+echo "neovim: new instances use $theme (in a running one: :colorscheme $theme)"
+
+# ---------- Linux ----------
+if [[ $(uname) == Linux ]]; then
+  if command -v dms-theme >/dev/null && [[ -f $HOME/.config/dms/themes/$theme.json ]]; then
+    dms-theme "$theme"
+  fi
+  if [[ -e /etc/NIXOS ]]; then
+    # the flake only sees files git knows about
+    git -C "$dotfiles" ls-files --error-unmatch "prefs/$host" >/dev/null 2>&1 ||
+      git -C "$dotfiles" add --intent-to-add "prefs/$host"
+    if ((switch)); then
+      echo "==> nh os switch (dwm/st/dmenu/slock, GTK colours, boot screen)"
+      nh os switch "$dotfiles"
+    else
+      echo "nixos: run \`nh os switch\` for dwm/st/dmenu/slock, GTK colours and the boot screen"
+    fi
+  elif command -v rebuild-suckless >/dev/null && [[ -f $dotfiles/suckless/themes/$theme.h ]]; then
+    st="$(get SUCKLESS_THEME)"
+    rebuild-suckless "${st:-$theme}"
+  fi
+fi
+
+# ---------- macOS ----------
+if [[ $(uname) == Darwin ]]; then
+  dark=0; [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null || true) == Dark ]] && dark=1
+  case $theme in
+    meadow) ((dark)) && wall=meadow-night.jpg || wall=meadow-day.jpg ;;
+    dusk) wall=dusk-ribbons.jpg ;;
+    melange) wall=melange-night-mountain.jpg ;;
+    *) wall="" ;;
+  esac
+  if [[ -n $wall ]]; then
+    osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$dotfiles/wallpapers/$wall\"" >/dev/null 2>&1 &&
+      echo "wallpaper: $wall" ||
+      echo "wallpaper: skipped (allow Automation of System Events for your terminal)"
+  fi
+fi
+
+if ! git -C "$dotfiles" diff --quiet -- "prefs/$host" 2>/dev/null; then
+  echo "prefs/$host changed: commit it to keep it (and to get it on a reinstall)"
+fi

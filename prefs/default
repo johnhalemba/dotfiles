@@ -1,0 +1,15 @@
+# Preferences for one machine: prefs/<hostname> (`hostname -s`). `theme` creates it from this
+# file the first time it runs on a machine; commit it like any other config.
+# Read by `theme` (Ghostty, dux-shell, wallpaper), by Neovim at start, and on NixOS by the flake
+# (dwm/st/dmenu/slock, GTK and Quickshell colours, boot screen).
+# Change: `theme <name>`, or edit this file and run `theme`. Empty values mean the default.
+
+# Colour theme everywhere: meadow, dusk or melange
+THEME=meadow
+
+# dwm/st/dmenu/slock only, if they should differ from THEME (also kanagawa, gruvbox:
+# suckless/themes/*.h). `rebuild-suckless <name>` sets it.
+SUCKLESS_THEME=
+
+# Ghostty font size in points (default 14, from ghostty/.config/ghostty/config)
+FONT_SIZE=

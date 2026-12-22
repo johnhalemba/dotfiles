@@ -6,6 +6,7 @@ stow did, pointing at the live checkout in `~/dotfiles`, so editing them needs n
 
 ```
 flake.nix                      inputs (nixpkgs unstable, home-manager, disko, dux-shell, dux-greeter)
+prefs/elitebook                this machine's preferences (THEME, ...), read by the flake via nix/lib/prefs.nix
 nix/hosts/elitebook/
   default.nix                  the machine: which modules, hostname, stateVersion
   disko.nix                    disk layout: EFI + LUKS2 + btrfs (@root @home @nix @log)
@@ -21,7 +22,7 @@ nix/home/
   default.nix                  shared with the Macs later: CLI tools + config links
   linux.nix                    Linux links: x11, niri, dms, vm
 nix/pkgs/
-  suckless.nix                 dwm/st/dmenu/slock from suckless/ (theme: suckless/themes/current.h)
+  suckless.nix                 dwm/st/dmenu/slock from suckless/ (theme: SUCKLESS_THEME or THEME in prefs/elitebook)
   plymouth-theme.nix           plymouth/<theme> as a package
 ```
 
@@ -99,7 +100,7 @@ rebuilding (committing isn't needed). Then commit as usual: the repo is the mach
 | find a package / option | `nh search ripgrep`, <https://search.nixos.org/packages>, <https://search.nixos.org/options> |
 | look up a value in the config | `nh os repl`, then e.g. `config.networking.hostName` |
 | list generations | `nh os info` |
-| switch the suckless theme | `rebuild-suckless gruvbox` (links the header, `nh os switch`, rewrites the GTK/Quickshell colours) |
+| change the theme | `theme dusk` (sets THEME in `prefs/elitebook`, then dux-shell, Ghostty, `nh os switch`); dwm/st only: `rebuild-suckless gruvbox` |
 
 Avoid `nix profile install`, `nix-env -i` and hand edits in `/etc`. They work, but they live
 outside the repo, so a reinstall won't have them. Put it in Nix instead.
@@ -149,7 +150,7 @@ git commit -m "nix: update" flake.lock
     a switch fills it with dux-shell's stock shortcuts (Mod+F maximizes the column,
     Mod+Shift+F is fullscreen). Your own go in `niri/.config/niri/personal.kdl`, which wins.
   - `~/.config/gtk-3.0/colors.css` and Quickshell's `colors.js`: rewritten from
-    `suckless/themes/current.h` on every switch.
+    the suckless theme in `prefs/elitebook` on every switch.
 - **Linux binaries from the internet** (Mason's LSPs, VS Code extensions) run thanks to
   `nix-ld`. If one needs a library that isn't there, add it to `programs.nix-ld.libraries`.
 - **Disk space** is freed automatically: a weekly `nh clean` keeps 10 generations / 14 days.

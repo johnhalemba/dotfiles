@@ -1,7 +1,11 @@
-# dwm, st, dmenu and slock built from ../../suckless (my patched trees), with the colours
-# of suckless/themes/current.h (a symlink: `rebuild-suckless <theme>` switches it).
-# On Fedora `rebuild-suckless` runs make + sudo make install; on NixOS this replaces that.
-{ pkgs, src }:
+# dwm, st, dmenu and slock built from ../../suckless (my patched trees), with the colours of
+# suckless/themes/<theme>.h: on NixOS the machine's SUCKLESS_THEME or THEME (prefs/<host>), else
+# current.h (a symlink, used by Fedora's `rebuild-suckless <theme>`, which runs make + sudo make install).
+{
+  pkgs,
+  src,
+  theme ? "current",
+}:
 let
   inherit (pkgs) lib stdenv;
 
@@ -12,7 +16,7 @@ let
     pkgs.runCommand "${name}-src" { } ''
       cp -r ${src}/${name} $out
       chmod -R u+w $out
-      cp -L ${src}/themes/current.h $out/theme.h
+      cp -L ${src}/themes/${theme}.h $out/theme.h
       for f in $out/config.h $out/config.def.h; do
         [ -f "$f" ] && substituteInPlace "$f" --replace-quiet '"../themes/current.h"' '"theme.h"'
       done

@@ -35,7 +35,7 @@ One palette everywhere: **meadow**, taken from the wallpaper pair (night: deep n
 glowing mint-green accent; day: pale green-white background, meadow-green accent, sky blue). The
 earlier palettes, **dusk** and [melange](https://github.com/savq/melange-nvim), are kept next to it
 everywhere and can be switched back per tool. On Linux, st, dwm, dmenu and slock are compiled with
-the same values (`suckless/themes/meadow.h`, linked as `current.h`). Ghostty holds it
+the same values (`suckless/themes/meadow.h`). Ghostty holds it
 (`light:meadow-light,dark:meadow-dark`, switching with the system appearance), and the other tools
 draw with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
 tmux status bar, starship, bat / man / delta (`BAT_THEME=ansi`), fzf (`--color=16`), eza, k9s skin
@@ -43,10 +43,6 @@ tmux status bar, starship, bat / man / delta (`BAT_THEME=ansi`), fzf (`--color=1
 by mini.base16, and picks dark/light from the terminal background. The same values are in
 dux-shell (`dms/.config/dms/themes/meadow.json`, which also colours Niri borders) and Plymouth
 (`plymouth/meadow`). GRUB and Noctalia (Fedora only) still have dusk and melange.
-
-Back to dusk (or melange): `theme = light:dusk-light,dark:dusk-dark` in Ghostty,
-`vim.cmd.colorscheme("dusk")` in `nvim/.../colors.lua`, `dms-theme dusk`, `rebuild-suckless dusk`,
-and `theme = "dusk"` in `nix/modules/nixos/boot.nix` (or `plymouth/install.sh dusk` on Fedora).
 
 Wallpapers: [`wallpapers/meadow-night.jpg`](wallpapers/meadow-night.jpg) and
 [`wallpapers/meadow-day.jpg`](wallpapers/meadow-day.jpg), 3240×2160, the same scene at night and by
@@ -63,6 +59,30 @@ display:
 ```sh
 osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/meadow-night.jpg\""
 ```
+
+### Per machine: `theme` and `prefs/<hostname>`
+
+Each machine's choices live in `prefs/<hostname>` (`hostname -s`; template and docs in
+[`prefs/default`](prefs/default)), committed like any other config, so the laptop and the work Mac
+can differ and a reinstall gets them back:
+
+```sh
+theme              # apply this machine's prefs (after editing the file, or a git pull)
+theme dusk         # set THEME=dusk and apply everywhere
+theme --list       # meadow, dusk, melange; * marks the one set
+```
+
+| Key | What it sets |
+|---|---|
+| `THEME` | everything: Ghostty, Neovim, dux-shell and wallpaper, dwm/st/dmenu/slock and GTK colours, boot screen |
+| `SUCKLESS_THEME` | dwm/st/dmenu/slock only, if they should differ (also `kanagawa`, `gruvbox`); `rebuild-suckless <name>` sets it |
+| `FONT_SIZE` | Ghostty font size |
+
+How each tool gets it: Ghostty includes `~/.config/dotfiles/ghostty.conf`, which `theme` writes;
+Neovim reads the file at start; `theme` runs `dms-theme` on Linux and sets the wallpaper on macOS.
+On NixOS the flake reads the file (`nix/lib/prefs.nix`), so dwm, GTK and Plymouth follow it, and
+`theme` finishes with `nh os switch` (`--no-switch` skips that). On Fedora it runs
+`rebuild-suckless`; GRUB and Plymouth there still use `grub/install.sh` / `plymouth/install.sh`.
 
 `Brewfile` (core), `Brewfile.work` (Kubernetes/Flux/Azure/Terraform) and `Brewfile.personal` (Rust/gowall/Claude Code) list every CLI tool, minimal GUI cask and font the configs expect.
 

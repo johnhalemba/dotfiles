@@ -1,5 +1,10 @@
 # The EliteBook: everything that makes this machine, in one list.
-{ inputs, user, ... }:
+{
+  inputs,
+  user,
+  prefs,
+  ...
+}:
 {
   imports = [
     inputs.disko.nixosModules.disko
@@ -27,7 +32,7 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "before-nix"; # a real file in the way is renamed, not an error
-    extraSpecialArgs = { inherit inputs; };
+    extraSpecialArgs = { inherit inputs prefs; };
     users.${user} = {
       imports = [
         ../../home

@@ -43,7 +43,7 @@ case "$PROFILE" in
 esac
 
 DOTFILES="$(cd "$(dirname "$0")" && pwd)"
-PACKAGES=(zsh direnv nvim ghostty git tmux k9s gowall)
+PACKAGES=(zsh direnv nvim ghostty git tmux k9s gowall theme)
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 # ---------- Packages ----------

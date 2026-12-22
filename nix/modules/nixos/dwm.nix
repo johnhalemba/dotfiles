@@ -1,10 +1,17 @@
-# The dwm X session next to Niri: my dwm/st/dmenu/slock builds (suckless/, theme from
-# suckless/themes/current.h), started from the greeter through startx + ~/.xinitrc like on Fedora.
-{ pkgs, lib, ... }:
+# The dwm X session next to Niri: my dwm/st/dmenu/slock builds (suckless/, colours from
+# suckless/themes/<SUCKLESS_THEME or THEME>.h, prefs/<host>), started from the greeter through
+# startx + ~/.xinitrc like on Fedora.
+{
+  pkgs,
+  lib,
+  prefs,
+  ...
+}:
 let
   suckless = import ../../pkgs/suckless.nix {
     inherit pkgs;
     src = ../../../suckless;
+    theme = prefs.SUCKLESS_THEME or prefs.THEME;
   };
 
   # suckless/session/dwm-session, with startx from the store

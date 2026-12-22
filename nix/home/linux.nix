@@ -4,6 +4,7 @@
   lib,
   pkgs,
   inputs,
+  prefs,
   ...
 }:
 let
@@ -63,9 +64,9 @@ in
 
   # The suckless palette for GTK3 (gtk.css imports colors.css; without it every background is
   # undefined and pcmanfm turns see-through) and for the Quickshell bar. Same sed as
-  # rebuild-suckless, which still rewrites both when switching themes.
+  # rebuild-suckless on Fedora. The theme is the one dwm/st are built with (prefs/<host>).
   home.activation.sucklessColors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    theme=${dot}/suckless/themes/current.h
+    theme=${dot}/suckless/themes/${prefs.SUCKLESS_THEME or prefs.THEME}.h
     if [ -f "$theme" ]; then
       run mkdir -p ${config.xdg.configHome}/gtk-3.0
       run sh -c "sed -n 's/^#define C_\([A-Z0-9_]*\)[[:space:]]*\"\(#[0-9a-fA-F]*\)\".*/@define-color c_\1 \2;/p' '$theme' \

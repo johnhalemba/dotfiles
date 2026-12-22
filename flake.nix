@@ -38,7 +38,11 @@
     in
     {
       nixosConfigurations.elitebook = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs user dotfiles; };
+        specialArgs = {
+          inherit inputs user dotfiles;
+          # this machine's preferences (theme, ...): prefs/elitebook, see prefs/default
+          prefs = import ./nix/lib/prefs.nix ./prefs/elitebook;
+        };
         modules = [ ./nix/hosts/elitebook ];
       };
 

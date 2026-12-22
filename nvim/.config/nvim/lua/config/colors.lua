@@ -1,4 +1,4 @@
--- Colorscheme (meadow, colors/meadow.lua) with a transparent background
+-- Colorscheme (THEME from prefs/<hostname>: meadow, dusk or melange) with a transparent background
 
 vim.opt.termguicolors = true
 
@@ -38,4 +38,24 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	callback = set_transparent,
 })
 
-vim.cmd.colorscheme("meadow")
+-- THEME from this machine's ~/dotfiles/prefs/<hostname> (set with `theme <name>`), meadow if
+-- unset. The config dir is linked into the repo, so the repo is found from it.
+local function pref_theme()
+	local repo = vim.fn.fnamemodify(vim.fn.resolve(vim.fn.stdpath("config")), ":h:h:h")
+	local host = (vim.uv.os_gethostname() or ""):match("^[^.]+") or ""
+	for _, f in ipairs({ repo .. "/prefs/" .. host, repo .. "/prefs/default" }) do
+		if vim.uv.fs_stat(f) then
+			for _, line in ipairs(vim.fn.readfile(f)) do
+				local v = line:match("^%s*THEME%s*=%s*([%w_-]+)")
+				if v then
+					return v
+				end
+			end
+		end
+	end
+	return "meadow"
+end
+
+if not pcall(vim.cmd.colorscheme, pref_theme()) then
+	vim.cmd.colorscheme("meadow")
+end

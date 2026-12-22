@@ -26,6 +26,11 @@ export MANROFFOPT="-c"
 export BAT_THEME="ansi"     # bat, cat alias, man pages, fzf previews
 export K9S_SKIN="palette"   # ~/.config/k9s/skins/palette.yaml
 
+# ---------- Browser (Linux) ----------
+# Under Niri, xdg-open runs the browser in the foreground when it isn't open yet, so
+# `gh auth login` waits for Brave to quit before it checks the code. gio open returns at once.
+[[ $OSTYPE == linux* ]] && export GH_BROWSER="gio open"
+
 # ---------- Starship ----------
 export STARSHIP_CONFIG="$ZDOTDIR/starship.toml"
 

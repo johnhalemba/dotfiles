@@ -76,20 +76,86 @@ while booting). Every `nh os switch` adds one.
 
 ## Using it
 
-| What | How |
-|---|---|
-| apply changes to `nix/` | `nh os switch` (shows what changes, then switches); or `sudo nixos-rebuild switch --flake ~/dotfiles#elitebook` |
-| try without making it the boot default | `nh os test` |
-| update everything (= `dnf upgrade`) | `nh os switch --update` (updates `flake.lock`; commit it) |
-| install a program for good | add it to `environment.systemPackages` (system) or `home.packages` (yours), `nh os switch` |
-| use a program once, no install | `nix shell nixpkgs#cowsay` or `nix run nixpkgs#cowsay` |
-| find a package / option | `nh search ripgrep`, <https://search.nixos.org/packages>, <https://search.nixos.org/options> |
-| roll back | boot menu, or `sudo nixos-rebuild switch --rollback` |
-| free space | automatic weekly (`programs.nh.clean`); now: `nh clean all --keep 5` |
-| switch the suckless theme | `rebuild-suckless gruvbox` (links the header, then `nh os switch`) |
+### Two kinds of change
+
+- **A config file** (`zsh/`, `nvim/`, `niri/`, `ghostty/`, `git/`, …): just edit it. Home-manager
+  linked it into `$HOME` pointing at this checkout, so the change is live (niri and Quickshell
+  reload on their own, the rest on restart). No rebuild.
+- **Anything in `nix/` or `flake.nix`** (packages, services, a new link, a setting): edit, then
+  `nh os switch`. It builds, shows what changes, and switches; nothing changes if the build fails.
 
 Nix only sees files git knows about: after creating a file in the repo, `git add` it before
-rebuilding (committing isn't needed).
+rebuilding (committing isn't needed). Then commit as usual: the repo is the machine.
+
+### Everyday commands
+
+| What | How |
+|---|---|
+| apply changes to `nix/` | `nh os switch` (or `sudo nixos-rebuild switch --flake ~/dotfiles#elitebook`) |
+| try a change, boot default stays the old one | `nh os test` (a reboot undoes it) |
+| only check that it builds | `nh os build` |
+| use a program once, no install | `nix shell nixpkgs#cowsay` (a shell with it) or `nix run nixpkgs#cowsay` |
+| install a program for good | add it to `environment.systemPackages` (`nix/modules/nixos/*.nix`) or `home.packages` (`nix/home/default.nix`), then `nh os switch` |
+| find a package / option | `nh search ripgrep`, <https://search.nixos.org/packages>, <https://search.nixos.org/options> |
+| look up a value in the config | `nh os repl`, then e.g. `config.networking.hostName` |
+| list generations | `nh os info` |
+| switch the suckless theme | `rebuild-suckless gruvbox` (links the header, `nh os switch`, rewrites the GTK/Quickshell colours) |
+
+Avoid `nix profile install`, `nix-env -i` and hand edits in `/etc`. They work, but they live
+outside the repo, so a reinstall won't have them. Put it in Nix instead.
+
+### Updating (= `dnf upgrade`)
+
+```sh
+cd ~/dotfiles
+nh os switch --update          # newest nixpkgs, home-manager, nixos-hardware, disko
+git commit -m "nix: update" flake.lock
+```
+
+- `flake.lock` pins every input to an exact commit: nothing updates until you run this, and the
+  same lock gives the same system. `nh os switch -U nixpkgs` updates just one input.
+- nixpkgs here is **unstable** (rolling, like Fedora's latest): update every week or two. Long
+  gaps mean bigger jumps.
+- The diff `nh` prints shows what moved. If `linux` is in it, reboot to run the new kernel.
+- **dux-shell / dux-greeter** are pinned to a release tag in `flake.nix` (so duxlabs' binary
+  cache has them prebuilt). New release: change both `v2.2.0` tags, then
+  `nh os switch -U dux-shell -U dux-greeter`.
+- An update broke something? `git checkout flake.lock && nh os switch` goes back to the old
+  versions. Or roll back (below) and try the update again in a few days.
+
+### When something breaks
+
+- **Roll back the system**: `nh os rollback`, or hold **Space** at boot and pick an older
+  generation (the last 15 are listed). The repo still has the change: fix or revert it there,
+  then `nh os switch`.
+- **Get a file in `~` back**: `/home` is snapshotted hourly (10 hourly, 7 daily, 4 weekly).
+  `snapper -c home list`, then copy from `/home/.snapshots/<number>/snapshot/janhalemba/…`.
+- **Look around**:
+  - `systemctl --failed` and `systemctl --user --failed`: what didn't start
+  - `journalctl -b -p err`: this boot's errors (D-Bus "Ignoring duplicate name" lines are harmless)
+  - `niri validate`: the niri config
+  - `dms doctor`: dux-shell
+- **Configs missing** (plain zsh, bare nvim, shortcuts gone): check
+  `systemctl status home-manager-janhalemba` (it links everything at boot and on every switch),
+  then `nh os switch`. A real file where a link should go is renamed to `*.before-nix`.
+
+### Good to know
+
+- **Don't run `install.sh` here** (it now refuses): it's for macOS and Fedora. Once it moved all
+  the home-manager links away.
+- **Made on the machine, not in the repo**:
+  - `~/.config/dms/settings.json` (dux-shell settings): back it up.
+  - `~/.config/niri/dms/*.kdl` (dux-shell's parts of the niri config). If `binds.kdl` is empty,
+    a switch fills it with dux-shell's stock shortcuts (Mod+F maximizes the column,
+    Mod+Shift+F is fullscreen). Your own go in `niri/.config/niri/personal.kdl`, which wins.
+  - `~/.config/gtk-3.0/colors.css` and Quickshell's `colors.js`: rewritten from
+    `suckless/themes/current.h` on every switch.
+- **Linux binaries from the internet** (Mason's LSPs, VS Code extensions) run thanks to
+  `nix-ld`. If one needs a library that isn't there, add it to `programs.nix-ld.libraries`.
+- **Disk space** is freed automatically: a weekly `nh clean` keeps 10 generations / 14 days.
+  To free it now: `nh clean all --keep 5`.
+- `system.stateVersion` / `home.stateVersion` stay `26.11` forever. They aren't the version you
+  run.
 
 Learning: <https://nixos.org/manual/nixos/stable/> (the manual), <https://nix.dev> (tutorials),
 <https://zero-to-nix.com> (flakes), <https://nix-community.github.io/home-manager/options.xhtml>

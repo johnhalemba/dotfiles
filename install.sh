@@ -11,6 +11,11 @@
 set -euo pipefail
 shopt -s nullglob dotglob
 
+if [[ -e /etc/NIXOS ]]; then
+  echo "error: on NixOS, home-manager owns the links (nix/README.md): run 'nh os switch' instead" >&2
+  exit 1
+fi
+
 PROFILE="${PROFILE:-both}"
 while (( $# )); do
   case "$1" in

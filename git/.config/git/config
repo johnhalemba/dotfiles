@@ -8,7 +8,7 @@
 [delta]
 	navigate = true
 	line-numbers = true
-	syntax-theme = ansi     # terminal palette (dusk), also outside zsh where BAT_THEME isn't set
+	syntax-theme = ansi     # terminal palette (meadow), also outside zsh where BAT_THEME isn't set
 [merge]
 	conflictStyle = zdiff3
 [diff]

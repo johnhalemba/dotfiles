@@ -161,7 +161,7 @@ mkdir -p "$HOME/.local/state/zsh" "$HOME/.cache/zsh"
 # dms.service starts with Niri and Mango only (Fedora installs it disabled). Not with every
 # graphical session: Umbriel runs Noctalia instead (umbriel/.config/umbriel/config.toml).
 if [[ $(uname) == Linux ]] && command -v dms >/dev/null; then
-  echo "==> dux-shell: start with Niri and Mango, dusk theme"
+  echo "==> dux-shell: start with Niri and Mango, meadow theme"
   systemctl --user disable dms.service 2>/dev/null || true  # an older install.sh tied it to every session
   for c in niri mango; do
     dms systemd enable --compositor "$c" ||

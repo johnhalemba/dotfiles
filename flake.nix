@@ -53,9 +53,9 @@
           src = ./suckless;
         })
         // {
-          plymouth-dusk = pkgs.callPackage ./nix/pkgs/plymouth-theme.nix {
-            theme = "dusk";
-            src = ./plymouth/dusk;
+          plymouth-meadow = pkgs.callPackage ./nix/pkgs/plymouth-theme.nix {
+            theme = "meadow";
+            src = ./plymouth/meadow;
           };
         };
 

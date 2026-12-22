@@ -1,4 +1,4 @@
-# Boot: systemd-boot + LUKS passphrase in the dusk Plymouth theme.
+# Boot: systemd-boot + LUKS passphrase in the meadow Plymouth theme.
 # Secure Boot is off for now. Later: lanzaboote (signed boot) + TPM2/PIN unlock, nix/README.md.
 # GRUB isn't used, so grub/dusk is for Fedora only (lanzaboote needs systemd-boot).
 { pkgs, ... }:
@@ -17,11 +17,11 @@
   # TPM2 unlock works later without changes here.
   boot.plymouth = {
     enable = true;
-    theme = "dusk";
+    theme = "meadow";
     themePackages = [
       (pkgs.callPackage ../../pkgs/plymouth-theme.nix {
-        theme = "dusk";
-        src = ../../../plymouth/dusk;
+        theme = "meadow";
+        src = ../../../plymouth/meadow;
       })
     ];
   };

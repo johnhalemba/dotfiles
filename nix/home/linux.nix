@@ -58,6 +58,7 @@ in
     # dms/: the themes; dux-shell keeps its own settings.json next to them
     "dms/themes/dusk.json".source = link "dms/.config/dms/themes/dusk.json";
     "dms/themes/melange.json".source = link "dms/.config/dms/themes/melange.json";
+    "dms/themes/meadow.json".source = link "dms/.config/dms/themes/meadow.json";
   };
 
   # The suckless palette for GTK3 (gtk.css imports colors.css; without it every background is

@@ -1,10 +1,10 @@
 #!/bin/sh
 # Install a Plymouth theme (boot splash + disk / TPM PIN prompt) and rebuild the initramfs.
-# Theme: plymouth/dusk (default), or `plymouth/install.sh melange`.
+# Theme: plymouth/meadow (default), or `plymouth/install.sh dusk` / `melange`.
 # Needs: plymouth-theme-spinner (pulls in the two-step plugin) and plymouth-plugin-label (text).
 # Undo:  sudo plymouth-set-default-theme -R text
 set -eu
-theme="${1:-dusk}"   # plymouth/<theme>/: dusk (default) or melange
+theme="${1:-meadow}"   # plymouth/<theme>/: meadow (default), dusk or melange
 src="$(cd "$(dirname "$0")" && pwd)/$theme"
 dst=/usr/share/plymouth/themes/$theme
 

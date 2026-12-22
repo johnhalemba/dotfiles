@@ -8,7 +8,7 @@ bez menedżera wtyczek (natywny `vim.pack`, Neovim ≥ 0.12).
 ```
 init.lua                 leader + kolejność ładowania modułów
 lua/config/
-  colors.lua             motyw dusk (colors/dusk.lua), przezroczyste tło
+  colors.lua             motyw meadow (colors/meadow.lua), przezroczyste tło
   options.lua            ustawienia edytora
   filetypes.lua          Terraform, Helm, docker-compose, .envrc
   keymaps.lua            ogólne skróty (base64, okna, wyszukiwanie)

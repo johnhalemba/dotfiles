@@ -2,7 +2,7 @@
 
 require("lualine").setup({
 	options = {
-		theme = "auto", -- built from the colorscheme's highlights (dusk)
+		theme = "auto", -- built from the colorscheme's highlights (meadow)
 		icons_enabled = true,
 		component_separators = { left = "", right = "" },
 		section_separators = { left = "", right = "" },

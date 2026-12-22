@@ -4,7 +4,7 @@
 #
 # Environment flags:
 #   SKIP_SUDO=1       skip /etc/pam.d/sudo_local (Touch ID for sudo)
-#   SKIP_WALLPAPER=1  skip setting the dusk wallpaper
+#   SKIP_WALLPAPER=1  skip setting the meadow wallpaper
 set -euo pipefail
 
 if [[ $(uname) != Darwin ]]; then
@@ -166,7 +166,12 @@ defaults write com.apple.DiskUtility SidebarShowAllDevices -bool true
 defaults write com.apple.finder QLEnableTextSelection -bool true
 
 # ---------- Wallpaper ----------
-WALLPAPER="$DOTFILES/wallpapers/dusk-ribbons.jpg"
+# meadow: night picture in Dark appearance, day picture in Light (run again after switching)
+if [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]]; then
+  WALLPAPER="$DOTFILES/wallpapers/meadow-night.jpg"
+else
+  WALLPAPER="$DOTFILES/wallpapers/meadow-day.jpg"
+fi
 if [[ -z ${SKIP_WALLPAPER:-} && -f $WALLPAPER ]]; then
   osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$WALLPAPER\"" 2>/dev/null \
     || echo "    wallpaper: skipped (grant Terminal/Ghostty Automation permission for System Events if desired)"

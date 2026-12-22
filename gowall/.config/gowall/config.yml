@@ -1,12 +1,54 @@
 # gowall: recolor wallpapers to the terminal palette
+#   gowall convert ~/Pictures/wall.jpg -t meadow
+#   gowall convert ~/Pictures/wall.jpg -t meadow-light
 #   gowall convert ~/Pictures/wall.jpg -t dusk
 #   gowall convert ~/Pictures/wall.jpg -t dusk-light
 #   gowall convert ~/Pictures/wall.jpg -t melange-nvim
 #   gowall convert ~/Pictures/wall.jpg -t melange-nvim-light
-# Colors are the Ghostty dusk / melange themes (background, surfaces, foreground, ANSI 1-14).
-# Not "melange-dark"/"melange-light": gowall ships themes with those names (different colors),
-# and custom themes with a built-in name are silently skipped.
+# Colors are the Ghostty meadow / dusk / melange themes (background, surfaces, foreground,
+# ANSI 1-14). Not "melange-dark"/"melange-light": gowall ships themes with those names
+# (different colors), and custom themes with a built-in name are silently skipped.
 themes:
+  - name: "meadow"
+    colors:
+      - "#0D1626"
+      - "#152238"
+      - "#1E3150"
+      - "#5F7896"
+      - "#A9BCD0"
+      - "#E4EEF0"
+      - "#E88080"
+      - "#F59A94"
+      - "#6DBF5E"
+      - "#A8DC6E"
+      - "#E0B35A"
+      - "#F0D27C"
+      - "#5E94E6"
+      - "#8DB8F7"
+      - "#B38AE0"
+      - "#3EE09A"
+      - "#40BCC4"
+      - "#72E2E8"
+  - name: "meadow-light"
+    colors:
+      - "#F2F7F4"
+      - "#E2ECE7"
+      - "#CDE1D8"
+      - "#6C8780"
+      - "#4C665F"
+      - "#12302A"
+      - "#B83F38"
+      - "#9C2E28"
+      - "#2E7D3A"
+      - "#22672C"
+      - "#8F6205"
+      - "#7F5400"
+      - "#0B68AA"
+      - "#08558C"
+      - "#8549AD"
+      - "#007A52"
+      - "#07777F"
+      - "#066A73"
   - name: "dusk"
     colors:
       - "#1D1B33"

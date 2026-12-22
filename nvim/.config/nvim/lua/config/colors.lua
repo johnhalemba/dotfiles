@@ -1,10 +1,10 @@
--- Colorscheme (dusk, colors/dusk.lua) with a transparent background
+-- Colorscheme (meadow, colors/meadow.lua) with a transparent background
 
 vim.opt.termguicolors = true
 
 -- installed here so they're available before colorscheme() runs below
--- (the rest of the plugins are in lua/plugins/init.lua). dusk is drawn by mini.base16 (mini.nvim);
--- melange stays installed for `:colorscheme melange`.
+-- (the rest of the plugins are in lua/plugins/init.lua). meadow and dusk are drawn by mini.base16
+-- (mini.nvim); melange stays installed for `:colorscheme melange`.
 vim.pack.add({ "https://github.com/savq/melange-nvim", "https://www.github.com/echasnovski/mini.nvim" })
 
 -- 'background' is not set here: Neovim asks the terminal for its background color and
@@ -34,8 +34,8 @@ end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
 	group = vim.api.nvim_create_augroup("UserColors", { clear = true }),
-	pattern = { "dusk", "melange" },
+	pattern = { "meadow", "dusk", "melange" },
 	callback = set_transparent,
 })
 
-vim.cmd.colorscheme("dusk")
+vim.cmd.colorscheme("meadow")

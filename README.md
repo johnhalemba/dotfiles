@@ -13,14 +13,14 @@ with home-manager linking the same configs instead of stow. Install guide and da
 | `zsh` | `~/.zshenv`, `~/.config/zsh` | zsh via `ZDOTDIR`, starship prompt, fzf/fzf-tab, zoxide, DevOps aliases, production guards, Keychain secrets — see [zsh/.config/zsh/README.md](zsh/.config/zsh/README.md) |
 | `direnv` | `~/.config/direnv` | per-directory env + `use_secret`, `use_kube_context`, `use_az_subscription` |
 | `nvim` | `~/.config/nvim` | Neovim ≥ 0.12, native `vim.pack`, LSP for Terraform/YAML/Helm/Docker — see [nvim/.config/nvim/README.md](nvim/.config/nvim/README.md) |
-| `ghostty` | `~/.config/ghostty` | terminal, dusk theme (melange kept), quick terminal on Ctrl+` |
+| `ghostty` | `~/.config/ghostty` | terminal, meadow theme (dusk and melange kept), quick terminal on Ctrl+` |
 | `git` | `~/.config/git` | delta pager, sane defaults, global ignore (Terraform plans/state) |
 | `tmux` | `~/.config/tmux`, `~/.local/bin/tmux-sessionizer` | no plugins; Ctrl+h/j/k/l shared with Neovim, project sessions via fzf + zoxide |
 | `k9s` | `~/.config/k9s/skins` | `palette` skin: the terminal's ANSI colours (selected with `K9S_SKIN`; k9s keeps writing its own `config.yaml`) |
-| `gowall` | `~/.config/gowall/config.yml` | `dusk` / `dusk-light` and `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
+| `gowall` | `~/.config/gowall/config.yml` | `meadow` / `meadow-light`, `dusk` / `dusk-light` and `melange-nvim` / `melange-nvim-light` themes for recoloring wallpapers |
 | `x11` (Linux only) | `~/.xinitrc`, `~/.Xresources`, `~/.local/bin/{rebuild-suckless,dwm-keys,dwm-bar-feed,display-setup,display-watch}`, `~/.config/{quickshell,picom,udiskie}`, GTK 3 `gtk.css`/`settings.ini`, fontconfig Nerd Font fallback | dwm session started with `startx`, its Quickshell bar and desktop bits |
 | `niri` (Linux only) | `~/.config/niri/{config.kdl,personal.kdl}` | Niri, Wayland session next to dwm; `dms/` next to it is dux-shell's, generated |
-| `dms` (Linux only) | `~/.config/dms/themes/{dusk,melange}.json`, `~/.local/bin/dms-theme` | dusk / melange themes for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
+| `dms` (Linux only) | `~/.config/dms/themes/{meadow,dusk,melange}.json`, `~/.local/bin/dms-theme` | meadow / dusk / melange themes for [dux-shell](https://github.com/duxlabs-dev/dux-shell) (dux-shell keeps writing its own `settings.json`) |
 | `mango` (Linux, trial) | `~/.config/mango/config.conf`, `~/.local/bin/mango-dwm-binds` | [Mango](#trial-sessions-mango-and-umbriel-linux) with dux-shell; `dms/` next to it is dux-shell's |
 | `umbriel` (Linux, trial) | `~/.config/umbriel/config.toml` | [Umbriel](#trial-sessions-mango-and-umbriel-linux), started with Noctalia |
 | `noctalia` (Linux, trial) | `~/.config/noctalia/{theme.toml,palettes/{Dusk,Melange}.json}` | dusk for the Noctalia shell (Umbriel session) |
@@ -31,33 +31,37 @@ the shared colour header. See [Suckless builds](#suckless-builds-linux).
 
 ## Colors
 
-One palette everywhere: **dusk**, taken from the wallpaper (deep indigo, blush-pink accent,
-lavender, amber). The previous palette, [melange](https://github.com/savq/melange-nvim), is kept
-next to it everywhere and can be switched back per tool. On Linux, st, dwm, dmenu and slock are
-compiled with the same values (`suckless/themes/dusk.h`). Ghostty holds it
-(`light:dusk-light,dark:dusk-dark`, switching with macOS appearance), and the other tools draw
-with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
+One palette everywhere: **meadow**, taken from the wallpaper pair (night: deep navy background,
+glowing mint-green accent; day: pale green-white background, meadow-green accent, sky blue). The
+earlier palettes, **dusk** and [melange](https://github.com/savq/melange-nvim), are kept next to it
+everywhere and can be switched back per tool. On Linux, st, dwm, dmenu and slock are compiled with
+the same values (`suckless/themes/meadow.h`, linked as `current.h`). Ghostty holds it
+(`light:meadow-light,dark:meadow-dark`, switching with the system appearance), and the other tools
+draw with the terminal's 16 ANSI colors instead of their own themes, so they switch along with it:
 tmux status bar, starship, bat / man / delta (`BAT_THEME=ansi`), fzf (`--color=16`), eza, k9s skin
-(ANSI 13, pink, is the accent). Neovim uses `colors/dusk.lua`, the same palette drawn by
-mini.base16, and picks dark/light from the terminal background. The same values are in dux-shell
-(`dms/.config/dms/themes/dusk.json`, which also colours Niri and Mango borders), Noctalia
-(`palettes/Dusk.json`), GRUB and Plymouth (`grub/dusk`, `plymouth/dusk`).
+(ANSI 13, the mint green, is the accent). Neovim uses `colors/meadow.lua`, the same palette drawn
+by mini.base16, and picks dark/light from the terminal background. The same values are in
+dux-shell (`dms/.config/dms/themes/meadow.json`, which also colours Niri borders) and Plymouth
+(`plymouth/meadow`). GRUB and Noctalia (Fedora only) still have dusk and melange.
 
-Back to melange: `theme = light:melange-light,dark:melange-dark` in Ghostty,
-`vim.cmd.colorscheme("melange")` in `nvim/.../colors.lua`, `dms-theme melange`,
-`rebuild-suckless melange`, `custom_palette = "Melange"` for Noctalia, and
-`grub/install.sh melange` / `plymouth/install.sh melange`.
+Back to dusk (or melange): `theme = light:dusk-light,dark:dusk-dark` in Ghostty,
+`vim.cmd.colorscheme("dusk")` in `nvim/.../colors.lua`, `dms-theme dusk`, `rebuild-suckless dusk`,
+and `theme = "dusk"` in `nix/modules/nixos/boot.nix` (or `plymouth/install.sh dusk` on Fedora).
 
-Wallpaper: [`wallpapers/dusk-ribbons.jpg`](wallpapers/dusk-ribbons.jpg), 5000×2813, Microsoft's
+Wallpapers: [`wallpapers/meadow-night.jpg`](wallpapers/meadow-night.jpg) and
+[`wallpapers/meadow-day.jpg`](wallpapers/meadow-day.jpg), 3240×2160, the same scene at night and by
+day. `dms-theme` sets the one matching dux-shell's dark/light mode, `macos/defaults.sh` the one
+matching macOS appearance (run either again after switching). The dusk one,
+[`wallpapers/dusk-ribbons.jpg`](wallpapers/dusk-ribbons.jpg), 5000×2813, is Microsoft's
 "Premium Performance" Windows theme (the `.deskthemepack` inside the Store `.msix`, converted to
-JPEG). `dms-theme` sets it in dux-shell, `macos/defaults.sh` on macOS. The melange one,
-[`wallpapers/melange-night-mountain.jpg`](wallpapers/melange-night-mountain.jpg) (3440×1440), is
-`White-Mountain.jpg` from [gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers),
-recolored with `gowall convert … -t melange-nvim` (output lands in `~/Pictures/gowall`). Set one on
-every Mac display:
+JPEG). The melange one, [`wallpapers/melange-night-mountain.jpg`](wallpapers/melange-night-mountain.jpg)
+(3440×1440), is `White-Mountain.jpg` from
+[gruvbox-wallpapers](https://github.com/AngelJumbo/gruvbox-wallpapers), recolored with
+`gowall convert … -t melange-nvim` (output lands in `~/Pictures/gowall`). Set one on every Mac
+display:
 
 ```sh
-osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/dusk-ribbons.jpg\""
+osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$HOME/dotfiles/wallpapers/meadow-night.jpg\""
 ```
 
 `Brewfile` (core), `Brewfile.work` (Kubernetes/Flux/Azure/Terraform) and `Brewfile.personal` (Rust/gowall/Claude Code) list every CLI tool, minimal GUI cask and font the configs expect.
@@ -85,7 +89,7 @@ Both Macs share the same minimal core (`Brewfile`: CLI tools, Ghostty, JetBrains
 Raycast, Obsidian, BetterDisplay, Shottr) and `macos/defaults.sh` (fast key repeat matching
 Linux, no press-and-hold for Neovim, `Ctrl+Space` freed for tmux, minimal auto-hide Dock, Finder
 hidden files/path bar/list view, `Ctrl+Cmd+drag` window move, screenshots in `~/Pictures/Screenshots`,
-dusk wallpaper, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`). Bitwarden stays in
+meadow wallpaper matching the appearance, and Touch ID for `sudo` via `/etc/pam.d/sudo_local`). Bitwarden stays in
 `Brewfile.personal` (with its SSH Agent enabled via `local.zsh`) so personal credentials never touch
 the company Mac.
 
@@ -118,7 +122,7 @@ bottom-left keys (`Ctrl+Opt+Cmd`). `Thumb+O` stays reserved for **Shottr OCR**.
 | `Thumb+=` / `-` | Make Larger / Make Smaller |
 | `Thumb+T` / `B` / `V` | Ghostty / Browser / Obsidian (Vault) |
 | `Thumb+S` / `E` / `F` | Teams (or Discord) / Outlook (or Mail) / Finder |
-| `Thumb+D` / `.` | Toggle Dark–Light Appearance (dusk) / Raycast Notes |
+| `Thumb+D` / `.` | Toggle Dark–Light Appearance (meadow) / Raycast Notes |
 | `Thumb+O` | Shottr OCR (not bound in Raycast) |
 
 To update the saved export after changing Raycast settings: **Export Settings & Data** (encrypted)
@@ -158,7 +162,7 @@ In order, on a fresh Fedora (minimal / Everything install is fine). Each step li
 
 ```sh
 rebuild-suckless            # build + sudo make install dwm st dmenu slock with themes/current.h
-rebuild-suckless gruvbox    # switch theme (dusk, melange, kanagawa, gruvbox), rebuild everything
+rebuild-suckless gruvbox    # switch theme (meadow, dusk, melange, kanagawa, gruvbox), rebuild everything
 ```
 
 It also writes the palette for the Quickshell bar (`~/.config/quickshell/colors.js`) and GTK
@@ -183,11 +187,11 @@ password-free).
 
 ## Boot: Plymouth theme (Linux)
 
-`plymouth/dusk/`: Fedora's spinner theme recoloured to dusk (from `plymouth/melange/`), for the
-boot splash and the disk / TPM PIN prompt (`#1d1b33` background, pink-bordered field and spinner,
+`plymouth/meadow/` (default; `plymouth/dusk/` and `plymouth/melange/` kept): Fedora's spinner theme, recoloured, for the
+boot splash and the disk / TPM PIN prompt (`#0d1626` background, mint-bordered field and spinner,
 Fedora logo at the bottom). The prompt text
 stays in the system font (Noto Sans): in the initramfs Plymouth draws text only with that.
-`plymouth/install.sh [dusk|melange]` installs it and rebuilds the initramfs; undo with
+`plymouth/install.sh [meadow|dusk|melange]` (Fedora; NixOS builds it in `boot.nix`) installs it and rebuilds the initramfs; undo with
 `sudo plymouth-set-default-theme -R text`.
 
 ## Login: dux-greeter (Linux)
@@ -299,9 +303,9 @@ log in there and run `niri-session -l`.
   the colour picker moved to `Super+Alt+C`).
   Everything else is dux-shell's stock set: `Super+Shift+/` shows it.
 
-dux-shell's settings are machine-local. `dms-theme [dusk|melange]` (run by `install.sh`, safe to
+dux-shell's settings are machine-local. `dms-theme [meadow|dusk|melange]` (run by `install.sh`, safe to
 re-run) points it at the theme and its wallpaper, stops its Ghostty template (Ghostty has its own
-dusk and melange themes, and that
+meadow, dusk and melange themes, and that
 file would land in this repo), and locks like dwm does (10 min idle, screen off 30 s after locking,
 lock before suspend). It stops `dms` around the edit, since dux-shell rewrites `settings.json`
 while it runs. Then `dms-greeter sync` so the login screen matches.

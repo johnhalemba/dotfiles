@@ -63,9 +63,18 @@
 
   # ---------- Desktop apps ----------
   programs.firefox.enable = true;
+  # Brave Origin, as on Fedora (profile in ~/.config/BraveSoftware/Brave-Origin), as the default
+  # browser. In /etc/xdg/mimeapps.list, so ~/.config/mimeapps.list stays writable for apps.
+  xdg.mime.defaultApplications = {
+    "text/html" = "brave-origin.desktop";
+    "x-scheme-handler/http" = "brave-origin.desktop";
+    "x-scheme-handler/https" = "brave-origin.desktop";
+    "x-scheme-handler/about" = "brave-origin.desktop";
+    "x-scheme-handler/unknown" = "brave-origin.desktop";
+  };
   environment.systemPackages = with pkgs; [
     ghostty
-    brave
+    brave-origin
     vscode
     obsidian
     bitwarden-desktop
